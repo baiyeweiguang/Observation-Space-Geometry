@@ -1,6 +1,6 @@
 name = "osg"
 version = "1.0.0"
-defaultTargets = ["Integrated", "Corpus"]
+defaultTargets = ["Integrated", "Corpus", "StereoAudit"]
 
 [[require]]
 name = "mathlib"
@@ -76,3 +76,21 @@ name = "History"
 [[lean_lib]]
 name = "Audit"
 
+
+[[lean_lib]]
+name = "TrackBounds"
+
+[[lean_lib]]
+name = "Gate"
+
+[[lean_lib]]
+name = "Stress"
+
+[[lean_lib]]
+name = "Windows"
+
+[[lean_lib]]
+name = "RankSix"
+
+[[lean_lib]]
+name = "StereoAudit"
