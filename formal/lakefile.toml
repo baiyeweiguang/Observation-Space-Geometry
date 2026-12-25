@@ -1,0 +1,78 @@
+name = "osg"
+version = "1.0.0"
+defaultTargets = ["Integrated", "Corpus"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4.git"
+rev = "v4.26.0"
+
+[[lean_lib]]
+name = "ObsGeom"
+
+[[lean_lib]]
+name = "Track"
+
+[[lean_lib]]
+name = "Coupled"
+
+[[lean_lib]]
+name = "Regional"
+
+[[lean_lib]]
+name = "Profile"
+
+[[lean_lib]]
+name = "Seam"
+
+[[lean_lib]]
+name = "Circuit"
+
+[[lean_lib]]
+name = "CutRank"
+
+[[lean_lib]]
+name = "Decision"
+
+[[lean_lib]]
+name = "Observable"
+
+[[lean_lib]]
+name = "ChainCert"
+
+[[lean_lib]]
+name = "DualBA"
+
+[[lean_lib]]
+name = "Resolver"
+
+[[lean_lib]]
+name = "Scale"
+
+[[lean_lib]]
+name = "PCG"
+
+[[lean_lib]]
+name = "Stream"
+
+[[lean_lib]]
+name = "Moments"
+
+[[lean_lib]]
+name = "Transport"
+
+[[lean_lib]]
+name = "Curvature"
+
+[[lean_lib]]
+name = "Corpus"
+
+[[lean_lib]]
+name = "Integrated"
+
+[[lean_lib]]
+name = "History"
+
+[[lean_lib]]
+name = "Audit"
+
