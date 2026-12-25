@@ -1,4 +1,4 @@
-"""Extract consecutive, rectified stereo tracks from KITTI odometry sequence 02.
+"""Extract consecutive, rectified stereo tracks from KITTI odometry sequences.
 No pose ground truth is loaded. Pixel coordinates come from detected left corners
 and subpixel right-image optical flow.
 """
@@ -9,24 +9,34 @@ import numpy as np
 import cv2
 cv2.setNumThreads(1)
 cv2.ocl.setUseOpenCL(False)
-N=4661
+def sequence(folder):
+    marker=folder/'seq'
+    code=marker.read_text().strip() if marker.exists() else '02'
+    if len(code)!=2 or not code.isdigit(): raise ValueError("invalid KITTI sequence")
+    return code
+
+def frame_count(folder):
+    with zipfile.ZipFile(folder/'calib.zip') as archive:
+        return len(archive.read(f'dataset/sequences/{sequence(folder)}/times.txt').splitlines())
+
 def calibration(folder):
-    data=zipfile.ZipFile(folder/'calib.zip').read('dataset/sequences/02/calib.txt').decode().splitlines()
+    data=zipfile.ZipFile(folder/'calib.zip').read(f'dataset/sequences/{sequence(folder)}/calib.txt').decode().splitlines()
     K=np.array([[float(x) for x in row.split()[1:]] for row in data[:2]]).reshape(2,3,4)
     f=K[0,0,0];center=K[0,:2,2];B=-K[1,0,3]/f
     return f,center,B
 def start(folder):
-    global root,frames,f,center,B,matcher
+    global root,seq,frames,f,center,B,matcher
     root=folder
+    seq=sequence(folder)
     f,center,B=calibration(folder)
     z=folder/'gray_stub'
     if not z.exists():z=folder/'gray.zip'
     frames=zipfile.ZipFile(z)
     matcher=cv2.StereoSGBM_create(0,48,5,8*25,32*25,1,31,10,40,2,cv2.STEREO_SGBM_MODE_SGBM)
 def image(i,c):
-    name='dataset/sequences/02/image_%d/%06d.png'%(c,i)
+    name=f'dataset/sequences/{seq}/image_%d/%06d.png'%(c,i)
     a=cv2.imdecode(np.frombuffer(frames.read(name),np.uint8),cv2.IMREAD_GRAYSCALE)
-    assert a.shape==(376,1241),a.shape
+    assert a is not None and a.ndim==2
     return a
 def flow(a,b,p,q,level):
     return cv2.calcOpticalFlowPyrLK(a,b,np.ascontiguousarray(p,np.float32),np.array(q,np.float32,copy=True,order='C'),
@@ -42,7 +52,7 @@ def frame(i):
                       cv2.resize(b,size,interpolation=cv2.INTER_AREA)).astype(np.float32)/8.
     u=cv2.goodFeaturesToTrack(a,5400,.0015,5,blockSize=5).reshape(-1,2)
     k=u.astype(np.int32)//2
-    d=s[k[:,1],np.minimum(k[:,0],size[0]-1)]
+    d=s[np.minimum(k[:,1],size[1]-1),np.minimum(k[:,0],size[0]-1)]
     keep=(d>=5)&(d<92)&(u[:,0]-d>8)&(u[:,0]<w-9)&(u[:,1]>8)&(u[:,1]<h-9)
     u=u[keep];v=u.copy();v[:,0]-=d[keep]
     v,ok,err=flow(a,b,u,v,0)
@@ -58,7 +68,7 @@ def frame(i):
     return len(y)
 if __name__=='__main__':
     folder=Path(sys.argv[1]);(folder/'features').mkdir(exist_ok=True)
-    batch=int(sys.argv[2]) if len(sys.argv)>2 else N
+    batch=int(sys.argv[2]) if len(sys.argv)>2 else frame_count(folder)
     jobs=int(sys.argv[3]) if len(sys.argv)>3 else 6
     when=time.monotonic()
     with get_context('fork').Pool(jobs,initializer=start,initargs=(folder,)) as pool:

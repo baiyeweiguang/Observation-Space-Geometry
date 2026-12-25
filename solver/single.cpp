@@ -27,7 +27,7 @@ static inline void snapshot(int i,int accepted,int tests,int refresh,double loss
     samples[head++]={i,accepted,tests,refresh,loss,elapsed(tick.w,t.w),elapsed(tick.c,t.c)};
 }
 }
-#include "src/curvature.hpp"
+#include "src/eigen_schur.hpp"
 using namespace testba;
 using namespace std;
 #ifdef LOCAL_POLISH
@@ -71,18 +71,18 @@ static void mark(int i,int rep,double val){
 }
 ResultC run(const Model& z,const State& init,int mode,State& result,bool full=false,int limit=40){
     auto start=Clock::now();ResultC t;head=nev=0;
-    Border B(z,z.span,false,false);W8 w(z);State s=init,v=init,alt;
+    EigenSchur B(z);State s=init,v=init,alt;
     vector<Vec> p(z.t.size());Corrector C;
     double mu=0;t.init=t.final=loss(z,s,false);t.pack=millis(start);
     while(t.systems<limit){
         ++t.systems;double old=t.final;auto b=Clock::now();t.damped+=(mu>0);
-        bool ok=w.build<true>(z,s,B,mu);
+        bool ok=B.build(z,s,mu);
         t.build+=millis(b);b=Clock::now();
         ok=ok&&B.factor(z,mu);
         t.linear+=millis(b);b=Clock::now();
         if(!ok)++t.fail;
         if(ok){
-            w.points<true>(z,s,B,p,mu);
+            B.points(z,p);
             for(int k=0;k<(full?1:9);k++){
                 t.tests++;
                 if(!update(z,s,B.g,p,mode?Shift:Search,std::ldexp(1.,-k),v))continue;
@@ -96,8 +96,8 @@ ResultC run(const Model& z,const State& init,int mode,State& result,bool full=fa
                     auto q=Clock::now();
                     if(alt.c.empty())alt=s;
                     for(int rep=1;rep<=reps;rep++){
-                        if(mode==2)C.run<false>(z,s,v,w,B,p,rep==1);
-                        else C.run<true>(z,s,v,w,B,p,rep==1);
+                        if(mode==2)C.run<false>(z,s,v,B,p);
+                        else C.run<true>(z,s,v,B,p);
                         ++t.refresh;++t.tests;
                         double E=update(z,s,B.g,p,Shift,1.,alt)?loss(z,alt,false):inf;
                         mark(t.systems,rep,E);
@@ -109,11 +109,7 @@ ResultC run(const Model& z,const State& init,int mode,State& result,bool full=fa
 #ifdef LOCAL_POLISH
                     if(mode==7){
                         // An exploratory local pass at the first corrected pose.
-                        fill(B.g.begin(),B.g.end(),0.);
-                        w.points<true>(z,v,B,p,0.);
-                        alt.c=v.c;
-                        for(size_t j=0;j<p.size();++j)alt.P[j]=v.P[j]+p[j];
-                        double E=loss(z,alt,false);++t.tests;
+                        double E=EigenSchur::polish(z,v,alt)?loss(z,alt,false):inf;++t.tests;
                         mark(t.systems,-1,E);
                         if(E<cost){v.P.swap(alt.P);cost=E;}
                     }

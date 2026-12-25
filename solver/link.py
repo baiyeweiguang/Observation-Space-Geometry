@@ -1,9 +1,10 @@
 """One-to-one temporal association followed by construction of a single connected stereo BA input."""
-from frontend import calibration, N
+from frontend import calibration, frame_count, sequence
 from pathlib import Path
 import numpy as np
 import sys,hashlib,json
 def link(root):
+    N=frame_count(root)
     f,center,B=calibration(root)
     R=np.empty((N,3,3));C=np.zeros((N,3));R[0]=np.eye(3)
     def load(i):return np.load(root/'features'/('%06d.npy'%i))
@@ -75,7 +76,7 @@ def link(root):
         np.c_[start,lengths].astype('<i4').tofile(stream)
         P.astype('<f8').tofile(stream);y.astype('<f8').tofile(stream)
     _,sizes=np.unique(np.c_[start,lengths],axis=0,return_counts=True)
-    info=dict(poses=N,stereo_matches=total,removed=dropped,tracks=len(P),observations=len(y),scalar_residuals=3*len(y),
+    info=dict(sequence=sequence(root),poses=N,stereo_matches=total,removed=dropped,tracks=len(P),observations=len(y),scalar_residuals=3*len(y),
               min_across_edge=int(crossing.min()),mean_length=float(np.mean(lengths)),max_length=int(lengths.max()),
               groups=len(sizes),large_groups=int((sizes>=32).sum()),large_tracks=int(sizes[sizes>=32].sum()),
               per_length=np.bincount(lengths).tolist(),f=float(f),baseline=float(B),
