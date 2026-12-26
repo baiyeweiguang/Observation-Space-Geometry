@@ -1,6 +1,6 @@
 name = "osg"
 version = "1.0.0"
-defaultTargets = ["Audit", "StereoAudit", "PathAudit", "FullAudit"]
+defaultTargets = ["Audit", "StereoAudit", "PathAudit", "FullAudit", "OSGFAudit"]
 
 [[require]]
 name = "mathlib"
@@ -106,3 +106,9 @@ name = "OSGFull"
 
 [[lean_lib]]
 name = "FullAudit"
+
+[[lean_lib]]
+name = "OSGF"
+
+[[lean_lib]]
+name = "OSGFAudit"

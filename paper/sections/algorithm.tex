@@ -1,89 +1,158 @@
-\section{Sparse Solution of the Relative Camera System}\label{sec:zero}\label{ch:14}
+\section{Observation-Space Galerkin Flow}\label{sec:osgf}\label{ch:14}
 
-We now combine three operations. Point elimination produces a reduced camera equation. A block preconditioner approximates its inverse in relative coordinates. Visibility and objective tests select a physical reconstruction from the resulting proposals. Each operation has a different accuracy requirement.
+An exact projection path would solve a nonlinear stationarity equation at each target. A finite reconstruction step leaves two tasks for the next solve. The target must advance, and the state must recover the stationarity lost in the preceding step. We derive a single forcing for both tasks. A Galerkin approximation then selects the part of the forced motion that can be computed in a small subspace.
 
-\subsection{Assembly in relative pose coordinates}
-For $q=(X,Y,Z)$ in the observing camera define
+\subsection{How stationarity error changes the velocity}
+
+Fix a chart and an anchor $x_0$. Write $y=y(1)$, $v=y-f(x_0)$ and $\tau=1-t$, so the moving target is $y-\tau v$. In the notation of Section~\ref{sec:path},
 \[
- D\pi(q)=\begin{pmatrix}
- 1/Z&0&-X/Z^2\\
- 0&1/Z&-Y/Z^2\\
- 1/Z&0&-(X-B)/Z^2
- \end{pmatrix}.
+ a=J\T(y-f(x)),\qquad b=J\T v,\qquad g=\tau b-a .
 \]
-With a left rotation increment the world camera and point Jacobians are
-\[
- J_{C,ij}=D\pi(q)\,[\,-[q]_\times\ \ -R_i\,],\qquad
- J_{P,ij}=D\pi(q)R_i .
-\]
-Omit the camera columns at the fixed pose and keep its point rows. Sum duplicate camera contributions, using each observed pair once. For track $j$, stack its rows into $A_j,B_j$ for cameras and point, with $A_j$ zero outside the support. Define
-\[
- D_j=B_j\T B_j,\quad L_j=A_j\T B_j,\quad
- g_j=B_j\T r_j,\quad S=\sum_j(A_j\T A_j-L_j D_j^{-1}L_j\T).
-\]
-Use solves for inverse actions. The reduced equation and point recovery are
-\[
- S d_C=-\sum_j(A_j\T r_j-L_jD_j^{-1}g_j),\qquad
- d_j=-D_j^{-1}(g_j+L_j\T d_C).
-\]
-These are Gauss--Newton equations for $\tfrac12 E$.
-
-Elimination by a projected Jacobian gives the same reduced quadratic in exact arithmetic and permits square-root implementations \cite{sqrt,demmel}. For a stereo sequence the difference metric of Section~\ref{sec:metric} gives an equivalent expression. On a chain one can instead transform the assembled camera blocks without explicitly forming the dense cumulative map.
-Let $S_{ij}$ be the camera Schur blocks before fixing the first pose, expressed in a common world twist basis about one origin. A spatially constant twist induces a rigid change of the whole scene, which the eliminated points can follow. Hence $\sum_j S_{ij}=0$. The change from edge increments to camera increments is a prefix sum. For $e\ge f$ the reduced edge block is therefore
-\[
- H_{ef}=\sum_{i>e,j>f}S_{ij}=-\sum_{i>e,j\le f}S_{ij}.
-\]
-Changing the twist origin to the right endpoint on either side multiplies this block by the corresponding local basis changes. The rightmost expression only visits pairs crossing both cuts. It excludes all camera diagonal blocks. Reverse sums within a column followed by accumulation across columns compute all such blocks in work proportional to the stored band. The right-hand side uses a suffix sum of camera gradients.
-For a track touching $l$ poses, eliminating its three point coordinates can create a clique with $O(l^2)$ camera blocks. In a time-ordered chain, let $w$ be a bound on the resulting block half-bandwidth throughout elimination, $N$ the number of poses and $L$ the observation count. With fixed block size, band storage is $O(Nw)$, direct factorization is $O(Nw^2)$ and each triangular solution costs $O(Nw)$. Assembly in a conventional pointwise scheme costs $O(L+\sum_j l_j^2)$. On a general graph the elimination fronts replace this bandwidth. The estimates are linear in trajectory length only when the relevant widths and work per pose stay bounded.
-
-For a rooted tree the corresponding matrix action uses a forward traversal to accumulate motions, the observation-based Schur product, and a reverse traversal to add descendant forces. Applying this operator needs no array indexed by pairs of image coordinates.
-
-\subsection{Block preconditioning with spectral corrections}
-
-Visibility-based preconditioners use the graph of shared landmarks \cite{vis}. Multigrid, multidirectional conjugate gradients and power series provide other constructions for large camera systems \cite{mg,mcg,power}. The correction studied here uses restricted inverses of the whitened cross couplings. All products in the Krylov iteration use the full reduced matrix.
-
-Let $S$ now denote the reduced matrix in the solved coordinates and let $h$ be its right-hand side. For $D=\diag_i S_{ii}=LL\T$, the block preconditioner is $M_0=L\invT L^{-1}$. In the relative stereo solver, called Zero, a group consists of up to sixteen successive edges. The paired variant, Edge, assigns orthogonal left and right response spaces to each group. Their bases are obtained from the action of the neighboring blocks on exterior trial motions as in Section~\ref{sec:spec}. Each exterior trial matrix consists of the six unit displacements of the immediately adjacent edge outside the group. Two passes of modified Gram--Schmidt remove the previously allocated directions, processing the left response first. A relative norm at most $10^{-10}$ is treated as zero. For a pair, restrict $F=L^{-1}SL\invT$ to its two bases. Applying the inverse of that restriction to $(a,b)$ requires
-\[
- y=(I-KK\T)^{-1}(b-Ka),\qquad x=a-K\T y .
-\]
-The correction replaces $(a,b)$ by $(x,y)$ and leaves the orthogonal complement fixed. Inserting these inverses in Theorem~\ref{th:pair} and undoing whitening gives the SPD operator $M$. The small systems are independent. The same $M$ can be reused while the base matrix remains fixed.
-
-For completeness, let $e_0=h-Sq_0$, $z_0=Me_0$ and $p_0=z_0$. Until the residual test is satisfied, preconditioned conjugate gradients (PCG) uses
-\[
- \alpha_j=\frac{e_j\T z_j}{p_j\T Sp_j},\quad
- q_{j+1}=q_j+\alpha_jp_j,\qquad e_{j+1}=e_j-\alpha_jSp_j,
-\]
-\[
- z_{j+1}=Me_{j+1},\qquad
- p_{j+1}=z_{j+1}+\frac{e_{j+1}\T z_{j+1}}{e_j\T z_j}p_j.
-\]
-The first nonzero correction is exactly the line maximizer of Section~\ref{sec:certificate}. Subsequent directions use conjugacy. A gain in the determinant bound alone gives no bound on elapsed time.
-
-On the general camera graphs used below, the recursive construction groups at most eight cameras at a time. Nine trial fields describe three translations, three rotations, scale, focal length and a radial distortion direction. A local response basis $Q$ splits the whitened action into the identity on the complement and a solve on $Q\T FQ$. The same construction is applied on the reduced space until a direct solve is used. The two finite-update policies compared on these graphs share this linear solver.
-
-\subsection{Acceptance of visible reconstructions}\label{sec:iteration}
-Fix the base $s$ and define $F(\xi)=\tfrac12\norm{r(\Psi_s(\xi))}^2$. In these coordinates $\nabla F(0)=J\T r$ and $H=J\T J$. Take the predictor $\xi_1=d$ and, without changing the base or the factorization, iterate
-\begin{equation}\label{eq:chordupdate}
- \xi_{j+1}=T(\xi_j)=\xi_j-H^{-1}\nabla F(\xi_j),\qquad \xi_0=0 .
+Thus $a=-\nabla\loss$ pulls the endpoint error back to the scene, while $b$ pulls back the original target displacement. Use an auxiliary time $u$ and denote its derivative by a dot. By~\eqref{eq:central}, $\dot g=A\dot x+\dot\tau b$. Prescribe $\dot\tau=-\alpha\tau$ and $\dot g=-g$. Where $A$ is invertible the velocity satisfies
+\begin{equation}\label{eq:osgf}
+ A\dot x=\alpha\tau b-g=a+(\alpha-1)\tau b=:h.
 \end{equation}
-Geodesic acceleration \cite{geo} uses directional residual curvature. Equation~\eqref{eq:chordupdate} instead applies a fixed-matrix chord iteration to stationarity. Its second evaluation uses the derivative of the full finite retraction. For a noisy problem that distinction matters.
+At the anchor with $\tau=\alpha=1$ this gives the initial velocity of Theorem~\ref{th:velocity}. On a stationary path it gives the same tangent at rate $\alpha\tau$. At $\tau=0$ only stationarity feedback remains. Setting $\alpha=1$ cancels the path column completely. A variable forward rate is what allows the old target displacement to influence a correction.
 
-We specify the ideal update using the undamped solve for $d$. A successful trial must satisfy every depth constraint and lower the sum of squared residuals relative to the current proposal.
-Choose the middle observation of each time-ordered track as its anchor, taking the later of two middle observations. Let $n$ bound the number of step halvings, let $k$ bound the number of global corrections and let $e$ indicate whether a point-only refinement is permitted. Write $\mathcal R(z)=r(\Psi_s(z))$.
+If $B\dot x=h+e$ is solved instead, direct substitution and integration give
+\[
+ g(u)=e^{-u}g(0)+\int_0^u e^{s-u}\big[e(s)+(A(s)-B(s))\dot x(s)\big]\,\dd s .
+\]
+Hence extra accuracy in a solve cannot remove error caused by a stale matrix. This calculation holds in a fixed chart. Away from stationarity a changing basis also differentiates the components of the gradient.
+
+\subsection{Recovering progress from two covectors}
+
+After a finite step the intended target may no longer be the best explanation of the current state. Estimate the remaining fraction by minimizing stationarity error in a positive definite covector metric $\ip{z}{w}_D=z\T Dw$. Set $T=1$ at a new anchor and use the last estimate as the next upper limit. For $a\ne0$ take
+\begin{equation}\label{eq:osgfphase}
+ \tau=\operatorname{clip}_{[0,T]}\frac{\ip{a}{b}_D}{\norm b_D^2},\qquad
+ \delta=\frac{\norm{a-\tau b}_D}{\norm a_D},\qquad
+ \alpha=1-\delta/4 .
+\end{equation}
+Use $\tau=0$ when $b=0$. All three scalars require only the three entries of a symmetric Gram matrix. The discrete method re-estimates $\tau$ at each correction. It does not numerically integrate a second time variable.
+
+\begin{proposition}[Projected progress and endpoint descent]\label{prop:progress}
+For $T\ge0$ and $s\in[0,T]$, the choice in~\eqref{eq:osgfphase} satisfies
+\[
+ \norm{a-\tau b}_D^2+(s-\tau)^2\norm b_D^2\le\norm{a-sb}_D^2.
+\]
+If $a\ne0$, then $0\le\delta\le1$, $3/4\le\alpha\le1$ and
+$\ip{a}{h}_D\ge\alpha\norm a_D^2>0$.
+\end{proposition}
+\begin{proof}
+Clipping gives $(s-\tau)\ip{a-\tau b}{b}_D\le0$ at either endpoint and equality in the interior. Expansion proves the first assertion, also for $b=0$. Taking $s=0$ bounds $\delta$ and gives $\norm{\tau b}_D\le\norm a_D$. Cauchy--Schwarz now bounds $\ip{a}{\tau b}_D$ above by $\norm a_D^2$. Substitute in~\eqref{eq:osgf} using $1-\alpha\ge0$.
+\end{proof}
+In particular $Dh$ descends for $\loss$. A truncated solve in a different metric still needs an endpoint test. Under a fixed invertible linear change of chart the scalars are unchanged if $D$ is transported as an inverse metric.
+
+\subsection{Target energy captured by the linear solve}
+
+Use a positive definite model $B$ on free coordinates, obtained from the Gauss--Newton metric with damping as needed. Split shared and private variables as in Theorem~\ref{th:schur}. For any covector $z$ put
+\[
+ B=\begin{pmatrix}C&K\\K\T&G\end{pmatrix},\quad
+ S=C-KG^{-1}K\T,\quad \bar z=z_c-KG^{-1}z_p,\quad
+ \ip{z}{w}_D=z_p\T G^{-1}w_p+\bar z\T D_c\bar w .
+\]
+Here $D_c\succ0$. This triangular change proves positivity of $D$. It retains the private contribution to progress. Elimination commutes with mixing because $\bar h=\bar a+(\alpha-1)\tau\bar b$. For shared motion $q$ the best private displacement is $G^{-1}(h_p-K\T q)$, so the maximized joint quadratic equals
+\[
+ h_p\T G^{-1}h_p+Q(q),\qquad Q(q)=2\bar h\T q-q\T S q .
+\]
+In the absence of private variables take $S=B$ and $\bar h=h$. For orthonormal eigenvectors $v_i$ of $S$ with eigenvalues $\lambda_i$, the available shared gain is $\bar h\T S^{-1}\bar h=\sum_i(v_i\T\bar h)^2/\lambda_i$. The forcing determines which modes carry energy. We can measure the gain on the subspace actually visited without computing those eigenvectors.
+
+\begin{lemma}[Optimal gain along one direction]\label{lem:gain}
+Let $r=\bar h-Sq$ and $p\T Sp>0$. For $s_*=(p\T r)/(p\T Sp)$,
+\[
+ Q(q+sp)-Q(q)=\frac{(p\T r)^2}{p\T Sp}-(p\T Sp)(s-s_*)^2 .
+\]
+\end{lemma}
+\begin{proof}
+The left side expands to $2s p\T r-s^2p\T Sp$. Complete the square.
+\end{proof}
+
+\begin{theorem}[Target energy in a conjugate subspace]\label{th:galerkin}
+Let $p_i$ be a finite family of nonzero, mutually $S$-conjugate directions. On their span $\mathcal U$, the maximizer of $Q$ and its value are
+\[
+ q_*=\sum_i p_i\frac{p_i\T\bar h}{p_i\T S p_i},\qquad
+ Q(q_*)=\sum_i\frac{(p_i\T\bar h)^2}{p_i\T S p_i}.
+\]
+For $q\in\mathcal U$, the gap is $Q(q_*)-Q(q)=\norm{q-q_*}_S^2$.
+\end{theorem}
+\begin{proof}
+Conjugacy gives $p_i\T(\bar h-Sq_*)=0$ for every $i$. Thus the residual annihilates $\mathcal U$. Expansion about $q_*$ gives the gap. Taking $q=0$ and expanding $\norm{q_*}_S^2$ gives the sum.
+\end{proof}
+For any orthonormal basis matrix $U$ of $\mathcal U$ the same value is
+$(U\T\bar h)\T(U\T S U)^{-1}(U\T\bar h)$. Diagonalizing this restriction recovers the spectral formula on $\mathcal U$. A sequence of conjugate gains therefore measures the energy of the projected problem. It need not visit the globally most profitable eigenvectors first.
+
+\subsection{Linear stopping and nonlinear acceptance}
+
+For a fixed positive definite inverse preconditioner $M$, the conjugate gradient method~\cite{hestenes} applied in whitened coordinates gives the following preconditioned iteration (PCG). Start at $q=0$, $r=\bar h$, $p=Mr$. With $\rho=r\T Mr$ each iteration computes
+\[
+ s=\rho/(p\T Sp),\quad q^+=q+sp,\quad r^+=r-sSp,\quad
+ \rho^+=(r^+)\T Mr^+,\quad p^+=Mr^++(\rho^+/\rho)p .
+\]
+In exact arithmetic the conjugacy and Galerkin orthogonality of PCG give $p\T r=\rho$. Lemma~\ref{lem:gain} gives the increment $\gamma=s\rho$ from the same inner products. Theorem~\ref{th:galerkin} identifies the accumulated gain with $Q(q^+)$ before any restart. A small increment alone cannot exclude a large unresolved component, as the spectral bounds in Section~\ref{sec:certificate} show.
+
 \begin{center}
 \begin{tabularx}{\linewidth}{@{}rY@{}}
 \toprule
- & One guarded update at a regular scene\\\midrule
-1 & Build the base blocks above and solve for $d$. Set $z=0$.\\
-2 & For $a=0,\ldots,n$, test $u=2^{-a}d$. At the first visible strict decrease over $0$, set $z=u$ and leave the search. If none qualifies retain $0$.\\
-3 & Only if the unit predictor was accepted, repeat at most $k$ times. Evaluate $g=\D\mathcal R(z)\T\mathcal R(z)$. Solve $Hc=-g$ with $H=J\T J$ at the base. Test $z+c$ using the same base. Replace $z$ on visible strict decrease. Otherwise leave the correction loop.\\
-4 & Decode $\Psi_s(z)$ using updated edges and moving anchors. If $e$ is true, solve for each independent point using its current Jacobian, and evaluate the full new scene. Accept it only if visible and strictly better.\\
-5 & Return the resulting poses and points. Recompute anchors, edges and all base blocks before another outer call.\\
+ & One OSGF correction, with the current anchor and model held fixed\\\midrule
+1 & Form $a,b$ in a common chart. Stop at $a=0$. Compute~\eqref{eq:osgfphase} and~\eqref{eq:osgf}. With an unresolved velocity column use $h=a$.\\
+2 & Reduce $h$. Start with zero shared motion and set $\varepsilon=0.005(1+2\delta)$. A zero reduced force needs only private recovery.\\
+3 & Accumulate $\gamma$ until $\gamma\le\varepsilon^2\sum\gamma$ and $\rho^+\le\varepsilon^2\rho_0$. Recompute $\bar h-Sq^+$ and require the residual test again. Continue if it fails.\\
+4 & Recover the private variables. For a trial displacement $d$ evaluate the predicted endpoint drop $P$ and the actual drop $\Delta$. Accept only a feasible trial with both drops finite and positive.\\
+5 & On rejection or $|\Delta-P|>P/3$ refresh the model. Otherwise it may be reused with $T\gets\tau$ while the local budget permits.\\
 \bottomrule
 \end{tabularx}
 \end{center}
+The code treats $\norm b_D^2\le10^{-24}\norm a_D^2$ as unresolved with $\delta=1$ for nonzero $a$. The gain test is waived at residual roundoff. After a numerical restart the sum is diagnostic. The endpoint test uses the original squared loss $2\loss$, with $P=2a\T d-\norm{Jd}^2$ for the current linearization or its frozen counterpart. The forcing gain $Q$ measures a different quadratic. This distinction prevents a correction to the moving target from being credited as an observed decrease at the endpoint. The rate, tolerances and refresh fraction are numerical choices.
 
-For a failed solve the corresponding proposal is skipped. A point-only correction is the least-squares increment $-(B_j\T B_j)^{-1}B_j\T r_j$ at the current decoded geometry, with cameras held fixed. This is a separate objective test.
+\subsection{Sparse realization on camera graphs}
+
+With the three normalized stereo channels, the Jacobian at $q=(X,Y,Z)$ for baseline $B_0$ is
+\[
+ D\pi(q)=\begin{pmatrix}
+ 1/Z&0&-X/Z^2\\0&1/Z&-Y/Z^2\\1/Z&0&-(X-B_0)/Z^2
+ \end{pmatrix}.
+\]
+For a left rotation increment the camera and point blocks are $D\pi(q)[-[q]_\times\ \ -R_i]$ and $D\pi(q)R_i$. Keep the point rows at a fixed camera. A track with camera Jacobian $U_j$ and point Jacobian $V_j$ contributes
+$U_j\T(I-V_j(V_j\T V_j)^{-1}V_j\T)U_j$ to the undamped Schur matrix. Orthogonal projection gives a square-root implementation of the same elimination \cite{sqrt,demmel}. A track seen by $l_j$ cameras can contribute $O(l_j^2)$ blocks even though its private system has order three.
+
+\paragraph{Ordered cameras.}
+Before fixing the root, express twists about one common origin. Equal twists can be followed by a rigid motion of the points, so the undamped Schur blocks satisfy $\sum_j S_{ij}=0$. Relative edge increments accumulate by prefix sums. Thus for edges $e\ge f$ the transformed block is
+\[
+ S^{\rm rel}_{ef}=\sum_{i>e,j>f} S_{ij}=-\sum_{i>e,j\le f} S_{ij}.
+\]
+Only pairs crossing both cuts contribute to the last sum. Suffix accumulation gives the corresponding force. Changing twist origins acts by local changes of basis. This construction avoids forming a dense prefix matrix.
+
+In the resulting free coordinates, partition edges into consecutive cores of width at most eight. Prepend up to four preceding edges to each core. Let $R_i$ extract this window from the reduced system, now denoted by $S$. Form
+\[
+ L_iL_i\T=R_i S R_i\T,\qquad
+ W_i=R_i\T L_i\invT\begin{bmatrix}0\\I\end{bmatrix},\qquad
+ W=[W_1\ \cdots\ W_m],\qquad D_c=M=WW\T .
+\]
+Each core occurs once. The columns extend only to earlier edges and the diagonal core blocks are invertible triangular matrices. Hence $W$ is invertible and $M$ is positive definite. The predictor uses the moving anchors of Section~\ref{sec:iteration}. Up to four corrections reuse the factors, pulling both forces back through the current finite map. Model failure triggers a local rebuild on active edges with all actions restricted to the same coordinates. Trials must preserve positive depth.
+
+\paragraph{General camera graphs.}
+Shared landmarks define neighborhoods for preconditioning \cite{vis}. Related large-scale solvers use multilevel correction, multiple search directions and power series \cite{mg,mcg,power}. Here $D_c$ is the inverse block diagonal of the damped Schur matrix. After block whitening, groups of at most eight cameras use local responses to nine fields, comprising translations, rotations, scale, focal length and a radial mode. For an orthonormal response matrix $U$ and whitened matrix $F$, the two-level action is
+\[
+ (I-UU\T)+U(U\T F U)^{-1}U\T .
+\]
+The inverse on the reduced space is applied recursively with a direct solve at the coarsest level. Orthogonal splitting proves positivity at every level. The hierarchy stays fixed during PCG. The residual is checked in both original and whitened coordinates. If the mixed force fails the endpoint slope test, solve again with $h=a$.
+
+Rebuild the damped system at each outer step, retaining the target anchor while predictions agree. Start damping at $10^{-3}$ and change it by a factor of three. On poor agreement also test the alternate finite map, switching between a relative and a world update at the same step length. For each trial, fix the cameras and allow one independent correction per point. With old and trial anchor coordinates $u,w$, rotations $R_0,R_1$, and $\phi(X,Y,Z)=(X/Z,Y/Z,1/Z)$, transport the private inverse by
+\[
+ T_p=R_1\T \D\phi(w)^{-1}\D\phi(u)R_0,\qquad
+ d_p=T_pG_j^{-1}T_p\T a_{p,1}.
+\]
+Here $a_{p,1}$ is the trial point force. Retraction through $\phi^{-1}$ adds $w_z d_p/(w_z-e_3\T R_1d_p)$ in world coordinates. Skip singular proposals and retain only pointwise decreases. Test the complete trial before updating the scene. These two graph realizations share the forcing, gain and feedback tests. Their matrix construction, finite maps and reuse budgets differ.
+
+\subsection{Descent under a visibility constraint}\label{sec:iteration}
+
+We isolate the exact, undamped specialization on positive-depth tracks to state what finite acceptance guarantees. Take the endpoint force, so the predictor is $d=-H^{-1}J\T r$. This is the initial step of~\eqref{eq:osgf} at a regular anchor. With $F(\xi)=\tfrac12\norm{r(\Psi_s(\xi))}^2$ and $H=J\T J$ at the base $s$, the endpoint corrections obey
+\begin{equation}\label{eq:chordupdate}
+ \xi_{j+1}=T(\xi_j)=\xi_j-H^{-1}\nabla F(\xi_j),\qquad \xi_0=0 .
+\end{equation}
+The derivative is that of the full finite update at $\xi_j$. This fixed-matrix correction uses the current stationarity error. Geodesic acceleration uses directional residual curvature \cite{geo}.
+
+Test $2^{-i}d$ in order from $i=0$ up to the halving budget, accepting the first visible strict decrease. Otherwise retain the base. Only after a unit predictor, try a finite number of corrections~\eqref{eq:chordupdate}, stopping at the first failure of visibility or strict decrease. Optionally refine points at fixed cameras by independent least-squares steps and apply the same test. Decode the selected scene before choosing the next base.
 The consistency condition on a general observation graph is as follows. Assign a route from one common root to each pose. A forward observation step appends the corresponding edge to a route and a backward step cancels the last edge. Assume each landmark has an observation at its anchor. This last condition allows the output scene to serve as the next input.
 
 On a chain these conditions hold by taking the ordered paths from the first pose. For a fixed accepted global trial let $\Phi_i$ be the world-to-camera isometry obtained along the route to $i$. The retraction at the root fixes the gauge. At anchor $a_j$, write $\bar q_j=(\bar x_j,\bar y_j,1)$ for the new ray, $\bar\rho_j>0$ for the new inverse depth and $p_j$ for the optional displacement in scaled anchor coordinates. In these coordinates a world point increment $\delta P_j$ is $p_j=\bar\rho_j\bar R_{a_j}\delta P_j$. Put

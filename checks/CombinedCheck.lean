@@ -2,6 +2,7 @@ import Audit
 import StereoAudit
 import PathAudit
 import OSGFull
+import OSGF
 set_option maxHeartbeats 8000000
 set_option maxRecDepth 8192
 namespace LocalAudit
@@ -4482,5 +4483,18 @@ theorem batch180 : True :=
   useProof (@batch177) (
   useProof (@batch178) (
   useProof (@batch179) (True.intro))))))))
-#print axioms batch180
+theorem batch181 : True :=
+  useProof (@batch180) (
+  useProof (reportedProof OSGF.progress_mem) (
+  useProof (reportedProof OSGF.progress_normal) (
+  useProof (reportedProof OSGF.progress_optimal) (
+  useProof (reportedProof OSGF.feedback_descent) (
+  useProof (reportedProof OSGF.direction_gain) (
+  useProof (reportedProof OSGF.direction_optimal) (
+  useProof (reportedProof OSGF.expansion_mem) (
+  useProof (reportedProof OSGF.galerkin_residual) (
+  useProof (reportedProof OSGF.galerkin_gain) (
+  useProof (reportedProof OSGF.galerkin_gap) (
+  useProof (reportedProof OSGF.galerkin_optimal) (True.intro))))))))))))
+#print axioms batch181
 end LocalAudit

@@ -668,6 +668,17 @@ Moments.positiveQuartic
 Moments.summedPacket
 Moments.recover
 Moments.uniqueSeries
+OSGF.progress_mem
+OSGF.progress_normal
+OSGF.progress_optimal
+OSGF.feedback_descent
+OSGF.direction_gain
+OSGF.direction_optimal
+OSGF.expansion_mem
+OSGF.galerkin_residual
+OSGF.galerkin_gain
+OSGF.galerkin_gap
+OSGF.galerkin_optimal
 OSG.Flow.curve_acceleration
 OSG.Flow.normal_acceleration
 OSG.Pose.gauge

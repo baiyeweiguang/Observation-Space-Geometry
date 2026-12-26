@@ -1,5 +1,21 @@
-> This guide describes the earlier solver and proof corpus. Use the root README and OSG-Proofs.md for the full release and the statement-by-statement index.
 # Lean 4 proof guide
+
+## Observation-Space Galerkin Flow
+
+Import `OSGF` for the path controller and Galerkin results. The module uses real inner product spaces. The controller's metric can differ from the one used for the quadratic model. The new module contains 11 theorems.
+
+| Declarations in `OSGF` | Scope |
+|---|---|
+| `progress_mem`, `progress_normal`, `progress_optimal` | Feasibility, the variational inequality and a quantitative minimum for clipped progress, including the case of zero velocity |
+| `feedback_descent` | For a nonzero endpoint covector and a nonnegative progress cap, the feedback rate lies in [3/4, 1] and the mixed forcing has strictly positive pairing with the endpoint covector |
+| `direction_gain`, `direction_optimal` | Exact quadratic gain and maximum on a positive-curvature search line of a symmetric operator |
+| `expansion_mem`, `galerkin_residual`, `galerkin_gain` | Membership, residual orthogonality and gain additivity for a finite conjugate family of positive curvature |
+| `galerkin_gap`, `galerkin_optimal` | The quadratic gap on the span for a symmetric operator, and optimality when the operator is positive semidefinite |
+
+Conjugacy is a hypothesis. These results use exact arithmetic and make no claim that a particular floating-point iteration preserves conjugacy, that truncated directions all descend, or that an arbitrary nonlinear solve converges. The numerical implementation checks finite steps separately.
+
+## Earlier mathematical solver
+
 
 All paths below are relative to `formal/`. These modules describe an ideal mathematical solver over the reals. The solver uses mathlib's matrix inverse. It is noncomputable. The C++ and NumPy programs are independent implementations, with separate tests.
 
@@ -12,13 +28,13 @@ python3 rebuild.py Integrated
 sh check.sh
 ```
 
-The first command checks only the end-to-end solver and its dependency closure. The second builds the complete project, including the earlier libraries, in a fresh empty folder. It invokes `lean -j2 -DwarningAsError=true` for each reachable file after its dependencies. Set `JOBS=1` to reduce simultaneous compiler jobs. The reports from `History.lean` and `Audit.lean` are compared bytewise to `../evidence/prior-axioms.txt` and `../evidence/core-axioms.txt`. The final script checks the exposed declarations, source-line mapping and standard axiom whitelist. The recorded clean build used a local prebuilt mathlib matching the pin.
+The first command checks only the end-to-end solver and its dependency closure. The second builds the complete project, including the earlier libraries, in a fresh empty folder. It invokes `lean -j2 -DwarningAsError=true` for each reachable file after its dependencies. Set `JOBS=1` to reduce simultaneous compiler jobs. The six reports from `History`, `Audit`, `StereoAudit`, `PathAudit`, `FullAudit` and `OSGFAudit` are compared byte for byte with the corresponding files in `../evidence/`. The index records 4,121 distinct theorems and lemmas, including the 11 in `OSGF.lean`. Check the new module alone with `python3 rebuild.py OSGFAudit`. See `../checks/README.md` for an independent comparison of axiom dependencies in the compiled modules.
 
 An incremental checkout for development can use `python3 rebuild.py Integrated --work .scratch`. Do not use an incremental build as the clean release check. For a fresh release run `sh check.sh`. All driver scripts use only Python's standard library and a POSIX shell.
 
 ## Read the result first
 
-The public import is `import Integrated`. Names below are relative to `OSGProof`.
+For the earlier scene solver, use `import Integrated`. Names below are relative to `OSGProof`.
 
 | Declaration | Result | Additional assumptions |
 | --- | --- | --- |
@@ -48,4 +64,4 @@ The formal input assumes orthogonality and uses a real baseline. Use proper rota
 
 Add a new analytic row by defining its numerator and denominator as `Term` expressions with proofs of line derivatives. Extend the visibility condition if the new model requires more than positive depth. Prove the physical starting identity, the zero point-displacement identity after freezing, and agreement of the returned projections. Retain the real Schur solver for a squared residual model with the same block structure. Changing the objective can require new normal-equation and derivative arguments.
 
-The register in `../docs/theorems.tsv` is generated from source locations and exact reports. For a new published theorem add its fully qualified `#print axioms` command to Audit.lean. Update the expected counts in index.py, examine the new Lean output, then update the report and regenerate the TSV with `python3 index.py --write`. An allowed axiom list is a check on dependencies. Read the theorem type for its full mathematical content.
+The register in `../docs/theorems.tsv` is generated from source locations and exact reports. For a new published theorem add its fully qualified `#print axioms` command to its audit file. Update the expected counts in index.py, examine the new Lean output, then update the report and regenerate the TSV with `python3 index.py --write`. An allowed axiom list is a check on dependencies. Read the theorem type for its full mathematical content.

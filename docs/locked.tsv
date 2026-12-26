@@ -69,3 +69,6 @@ id	original	label	section	sha256
 68	35.1	thm:normalforce	stereo	d44e771052d272efc9fb15597e4fb1bed7eb7efa5c44d2cc5de03c6aeee2ac67
 69	35.2	prop:smallstress	stereo	5bd4556e948dc6202e9509845f87f8b07e6381b5c2f6b4a52114178f623446b9
 70	36.1	prop:across	parallel	2e4b7d353359d185dd25fa11307e2fd3fef6bf737dc5a678e1264030a6fe27cb
+71	14.1	prop:progress	algorithm	b9792f43b8d22c836fc43858dac37563c20a89ec69871dbf34f62ae7fee0805f
+72	14.2	lem:gain	algorithm	5c64695cec49507e43d414ac5f34f77a98158a6ea071cea1cbd7da1b647890f6
+73	14.3	th:galerkin	algorithm	0e81f4808d579573ff95755c7aa44e80a132485744fcd3b6b5b30be932f38a9e

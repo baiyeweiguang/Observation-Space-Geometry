@@ -10,8 +10,10 @@ for mod in ('TrackBounds','Gate','Stress','Windows','RankSix'):
     roots[mod]='Stereo'
 roots['OSGPath']='Path'
 roots['OSGFull']='Dynamics'
+roots['OSGF']='OSGF'
 for audit,log,n in [('History','prior',1404),('Audit','core',132),
-                    ('StereoAudit','stereo',47),('PathAudit','path',145),('FullAudit','full',2382)]:
+                    ('StereoAudit','stereo',47),('PathAudit','path',145),('FullAudit','full',2382),
+                    ('OSGFAudit','osgf',11)]:
     names=re.findall(r'(?m)^#print axioms (\S+)',Path(audit+'.lean').read_text())
     assert len(names)==n
     text=Path('../evidence/'+log+'-axioms.txt').read_text().splitlines()
@@ -42,7 +44,7 @@ for p in sorted(Path('.').rglob('*.lean')):
             k=candidates[0]
         assert vol and k in queries,(p,i,k)
         rows.append((vol,k,p.as_posix(),str(i),queries[k]))
-assert len(rows)==len(queries)==len({r[1] for r in rows})==4110
+assert len(rows)==len(queries)==len({r[1] for r in rows})==4121
 data="volume\ttheorem\tmodule_path\tline\taxioms\n"+''.join('\t'.join(r)+'\n' for r in rows)
 dest=Path('../docs/theorems.tsv')
 if '--write' in sys.argv:dest.write_text(data)

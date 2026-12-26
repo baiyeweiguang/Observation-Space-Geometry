@@ -1,0 +1,9 @@
+Lean (version 4.26.0, x86_64-unknown-linux-gnu, commit d8204c9fd894f91bbb2cdfec5912ec8196fd8562, Release)
+4121 checked names, distinct and indexed. Only standard axioms in the saved reports.
+Old Lean sources matched 774 total 776
+Lake targets parsed
+Original index records unchanged 4110 total 4121
+4121 requested, 60982 dependencies checked
+4121/4121 match individual stored axiom memberships
+'LocalAudit.batch181' depends on axioms: [propext, Classical.choice, Quot.sound]
+PASS

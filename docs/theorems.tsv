@@ -669,6 +669,17 @@ Integrated	OSGProof.Scene.certifiedBA	Integrated.lean	15	Classical.choice,Quot.s
 22	Moments.summedPacket	Moments.lean	163	Classical.choice,Quot.sound,propext
 22	Moments.recover	Moments.lean	178	Classical.choice,Quot.sound,propext
 22	Moments.uniqueSeries	Moments.lean	183	Classical.choice,Quot.sound,propext
+OSGF	OSGF.progress_mem	OSGF.lean	34	Classical.choice,Quot.sound,propext
+OSGF	OSGF.progress_normal	OSGF.lean	39	Classical.choice,Quot.sound,propext
+OSGF	OSGF.progress_optimal	OSGF.lean	58	Classical.choice,Quot.sound,propext
+OSGF	OSGF.feedback_descent	OSGF.lean	67	Classical.choice,Quot.sound,propext
+OSGF	OSGF.direction_gain	OSGF.lean	97	Classical.choice,Quot.sound,propext
+OSGF	OSGF.direction_optimal	OSGF.lean	112	Classical.choice,Quot.sound,propext
+OSGF	OSGF.expansion_mem	OSGF.lean	132	Classical.choice,Quot.sound,propext
+OSGF	OSGF.galerkin_residual	OSGF.lean	144	Classical.choice,Quot.sound,propext
+OSGF	OSGF.galerkin_gain	OSGF.lean	163	Classical.choice,Quot.sound,propext
+OSGF	OSGF.galerkin_gap	OSGF.lean	177	Classical.choice,Quot.sound,propext
+OSGF	OSGF.galerkin_optimal	OSGF.lean	189	Classical.choice,Quot.sound,propext
 Dynamics	OSG.Flow.curve_acceleration	OSGFull/Acceleration.lean	10	Classical.choice,Quot.sound,propext
 Dynamics	OSG.Flow.normal_acceleration	OSGFull/Acceleration.lean	31	Classical.choice,Quot.sound,propext
 Dynamics	OSG.Pose.gauge	OSGFull/Anchor.lean	16	Classical.choice,Quot.sound,propext
