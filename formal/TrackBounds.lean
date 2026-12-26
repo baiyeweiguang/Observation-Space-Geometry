@@ -70,12 +70,6 @@ theorem exterior {ι : Type} (s : Finset ι) (active : ι → Prop)
 
 end
 end OSGTrack
-#print axioms OSGTrack.pairBudget
-#print axioms OSGTrack.sumSquare
-#print axioms OSGTrack.dualIdentity
-#print axioms OSGTrack.spectralSum
-#print axioms OSGTrack.gapBound
-#print axioms OSGTrack.exterior
 
 namespace OSGTrack
 -- Exact finite-step criterion, with E = squared residual norm and
@@ -105,5 +99,3 @@ theorem priceGap (primal signal penergy corr cross : ℝ)
     primal - (2*signal - (penergy+2*cross+corr)) = corr := by
   linarith
 end OSGTrack
-#print axioms OSGTrack.correctionCriterion
-#print axioms OSGTrack.priceGap

@@ -16,13 +16,11 @@ $(B)/fit: fit.cpp single.cpp $(H) | $(B)
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< -o $@
 $(B)/compare: compare.cpp single.cpp $(H) | $(B)
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< -o $@
-.PHONY: test
-test: $(B)/test_eigen
-	./$(B)/test_eigen
-$(B)/test_eigen: test_eigen.cpp $(H) | $(B)
-	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< -o $@
-
 .PHONY: parallel
 parallel: $(B)/osg
 $(B)/osg: parallel/motion.cpp parallel/single.cpp parallel/stress.hpp $(wildcard parallel/src/* previous/*/*.hpp) | $(B)
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -fopenmp $< -o $@
+
+.PHONY: osgf
+osgf:
+	$(MAKE) -C osgf

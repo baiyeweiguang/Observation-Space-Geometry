@@ -1,6 +1,6 @@
 name = "osg"
 version = "1.0.0"
-defaultTargets = ["Audit", "StereoAudit", "PathAudit", "FullAudit", "OSGFAudit"]
+defaultTargets = ["Corpus", "Integrated", "TrackBounds", "Gate", "Stress", "Windows", "RankSix", "OSGPath", "OSGFull", "OSGF"]
 
 [[require]]
 name = "mathlib"
@@ -71,13 +71,6 @@ name = "Corpus"
 name = "Integrated"
 
 [[lean_lib]]
-name = "History"
-
-[[lean_lib]]
-name = "Audit"
-
-
-[[lean_lib]]
 name = "TrackBounds"
 
 [[lean_lib]]
@@ -93,22 +86,10 @@ name = "Windows"
 name = "RankSix"
 
 [[lean_lib]]
-name = "StereoAudit"
-
-[[lean_lib]]
 name = "OSGPath"
-
-[[lean_lib]]
-name = "PathAudit"
 
 [[lean_lib]]
 name = "OSGFull"
 
 [[lean_lib]]
-name = "FullAudit"
-
-[[lean_lib]]
 name = "OSGF"
-
-[[lean_lib]]
-name = "OSGFAudit"

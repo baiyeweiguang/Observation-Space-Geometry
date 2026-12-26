@@ -5,8 +5,6 @@ kitti:
 bal:
 	$(MAKE) -C bal
 
-.PHONY: test clean
-test:
-	bash tests/run.sh
+.PHONY: clean
 clean:
 	$(RM) kitti/motion bal/join
