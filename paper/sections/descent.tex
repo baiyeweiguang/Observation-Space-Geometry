@@ -1,0 +1,118 @@
+\section{Descent Conditions for Finite Reconstruction Updates}\label{sec:solver}\label{ch:13}
+
+A tangent projection determines a velocity in the image space. A finite step requires a curve of actual scenes. A retraction $\Psi_s$ in a physical chart is a smooth map with $\Psi_s(0)=s$ and $\D\Psi_s(0)=I$. Retraction-based descent estimates control the objective along these curves \cite{manopt}. For perspective projection, the relevant domain also depends on the depths of all observations along the proposed step.
+
+\subsection{Retraction in anchored inverse depth}\label{sec:bounds}
+
+Inverse depth, parallax and relative frames have been studied as coordinates for reconstruction \cite{depth,parallax,sibley}. We compare two realizations of the same tangent. In this section $t$ denotes step length. The relative pose $A_i$ and translation $b_i$ now refer to an edge. For a world point $P_j$ set $q=R_i(P_j-C_i)$ at observation $(i,j)$. The matrix $H$ below is the full normal matrix in a fixed gauge.
+Angular increments are expressed in the camera frame. Write a tangent as $d=(\omega_i,v_i,p_j)$, with $\dot R_i=[\omega_i]_\times R_i$, $\dot C_i=v_i$, $\dot P_j=p_j$. Both predictors solve the same normal equations
+\[
+ H d=-J\T r,\qquad H=J\T J,\quad
+ \dot q=\omega_i\times q+R_i(p_j-v_i).
+\]
+Write $U(a)=(I-[a]_\times/2)^{-1}(I+[a]_\times/2)$. World applies $U(t\omega_i)R_i$, $C_i+tv_i$ and $P_j+tp_j$.
+
+\lead{Relative retraction}
+Store $A_i=R_{i+1}R_i\T$, $b_i=R_i(C_{i+1}-C_i)$ and $u_j=(x,y,\rho)=(q_x,q_y,1)/q_z$ at a middle anchor $a$ of each track. The tangent written in these variables is
+\begin{align*}
+ \alpha_i&=\omega_{i+1}-A_i\omega_i,\\
+ \beta_i&=\omega_i\times b_i+R_i(v_{i+1}-v_i),\\
+ (\dot x,\dot y,h)&=\rho(\dot q_x-x\dot q_z,\dot q_y-y\dot q_z,-\rho\dot q_z).
+\end{align*}
+The symbols $\alpha_i,\beta_i$ in this section refer to derivatives of these edge variables. Apply $U(t\alpha_i)A_i$, $b_i+t\beta_i$ and $u_j+t\dot u_j$. Recover the poses from the fixed first pose, then recover $P_j=C_a+R_a\T(x,y,1)/\rho$ at the updated anchor. Call the resulting map $\Psi_s(td)$ for base state $s$.
+
+A trial is admissible if $\rho+th>0$ at every anchor and the decoded depth at every observed pair is strictly positive. At the anchor the normalized triplet of image coordinates is $(x,y,x-B\rho)$. Its variation under this retraction is exactly affine. This observation yields an exact characterization of the full-step domain for the depth component when the bearing is fixed.
+\begin{theorem}[Positive-depth basin]\label{statement:solver-3}
+For a point with known bearing and unknown positive depth $Z$, suppose the measured disparity is $B/Z_\star$, $B,Z_\star>0$. Full, undamped Gauss--Newton steps in $Z$ stay positive and converge exactly when $0<Z_0<2Z_\star$. In $\rho=1/Z$ every positive start reaches the solution in one step.
+\end{theorem}
+\begin{proof}
+Put $z=Z/Z_\star$ and $b=B/Z_\star$. Dividing the residual $b/z-b$ by its derivative gives $z^+=z(2-z)$. Therefore $1-z_n=(1-z_0)^{2^n}$. Positivity of the initial and first iterate forces $0<z_0<2$. In this interval the error magnitude is below one and repeated squaring converges to zero. In normalized inverse depth $u=1/z$ the residual $bu-b$ is affine.
+\end{proof}
+
+The conclusion applies to the disparity component with a fixed bearing. The depth of a point observed away from its anchor depends on every relative transformation on the intervening path. A joint admissibility condition must therefore include those transformations.
+
+\subsection{Cancellation of common rigid motion}
+\begin{proposition}[Tangent preservation under relative retraction]\label{prop:cancel}
+Fix the anchors and assume the updated inverse depths and observed depths stay positive. The two curves have velocity $d$ at $t=0$. In the relative curve each projection depends only on the updated anchor point coordinates and the updated edges on the path from anchor to observer. If the point increment and those edge increments vanish, its projection is constant along the entire curve.
+\end{proposition}
+\begin{proof}
+Recover $R_{i+1}=A_iR_i$ and $C_{i+1}=C_i+R_i\T b_i$. Differentiating these identities and the recovery of $P_j$ inverts the differentials displayed above, since the first pose is fixed and $\rho>0$. The derivative of $U(ta)$ at zero is $[a]_\times$. This proves agreement of the velocities. For any fixed trial, omit bars on the updated quantities. Put $Q_i=\rho R_i(P_j-C_i)$. Then
+\[
+ Q_a=(x,y,1),\quad
+ Q_{i+1}=A_i(Q_i-\rho b_i),\quad
+ Q_i=A_i\T Q_{i+1}+\rho b_i .
+\]
+The measured channels are $(Q_{i,x},Q_{i,y},Q_{i,x}-B\rho)/Q_{i,z}$. The recurrences reach $i$ from $a$ without any other edges, which proves both assertions.
+\end{proof}
+
+The scaled recurrence separates the effect of a relative deformation from a common change of frame. In particular, when no relative increment on a path and no anchored increment changes, its predicted measurement is fixed for the entire step. For two curves sharing a tangent, the difference of their image accelerations is $J$ applied to the difference of their state accelerations. Its normal component vanishes. Cancellation of the common motion can therefore alter the tangential error while preserving the normal curvature computed in Section~\ref{sec:rigid}.
+
+\subsection{Admissible step lengths}
+For either retraction let $g=Jd$, $m=r+tg$ and $D=r_{\rm trial}-m$. These are stacked residual vectors. $D$ measures the nonlinear error in image space. Even with an inexact solve we have
+\[
+ E_{\rm trial}=\norm m^2+2\ip mD+\norm D^2.
+\]
+With exact undamped normal equations, $\ip rg=-\norm g^2$, so the linear model predicts a decrease of $t(2-t)\norm g^2$.
+
+\begin{proposition}[Two-sided test]\label{statement:bounds-1}
+Suppose the trial is visible and $L\le\norm D\le U$. Then
+\begin{align*}
+ U<\norm r-\norm m &\ \Longrightarrow\ E_{\rm trial}<E,\\
+ L>\norm r+\norm m &\ \Longrightarrow\ E_{\rm trial}>E.
+\end{align*}
+\end{proposition}
+\begin{proof}
+Apply the triangle inequality to $m+D$ and to $D=(m+D)-m$. The tests are sufficient. The interval between them can require a trial evaluation.
+\end{proof}
+
+An upper bound follows from a uniform second derivative estimate on a visible interval. If $\norm{(\dd^2/\dd u^2)r(\Psi_s(ud))}\le 2K$ for $0\le u\le t_0$, the integral remainder gives $\norm D\le Kt^2$. A sufficient depth margin for that estimate is obtained in the scaled recurrence by bounding each denominator away from zero. More explicitly, for each scalar channel write its numerator as $p+tu+t^2 a(t)$ and its depth as $z+tv+t^2 b(t)$. Put $y=p/z$ and $\ell=(u-yv)/z$. Direct multiplication yields
+\[
+ D_i=t^2\,\frac{a(t)-(y+t\ell)b(t)-\ell v}{z+tv+t^2b(t)}.
+\]
+If $|a|\le A$, $|b|\le B_0$ and the denominator is at least $z_->0$, then $(A+(|y|+t_0|\ell|)B_0+|\ell v|)/z_-$ bounds $|D_i|/t^2$. The Euclidean norm of these bounds gives one such $K$.
+\begin{corollary}[Sufficient interval for strict descent]\label{cor:step}
+Suppose $g\ne0$ comes from the undamped tangent projection. Assume visibility and $\norm{D(t)}\le K t^2$ for all $0<t\le t_0$, where $t_0\le1$. A strict decrease holds for each such $t$ satisfying
+\begin{equation}\label{eq:safe}
+                 t<\frac{2\norm g^2}{\norm g^2+2K\norm r}.
+\end{equation}
+\end{corollary}
+\begin{proof}
+Since $\norm m\le\norm r$, rationalizing the difference of norms gives
+\[
+       \norm r-\norm m
+         =\frac{t(2-t)\norm g^2}{\norm r+\norm m}
+         \ge\frac{t(2-t)\norm g^2}{2\norm r}.
+\]
+Under~\eqref{eq:safe} this exceeds $Kt^2$. Apply the upper test.
+\end{proof}
+For fixed $g,r,t_0$ a smaller $K$ enlarges the sufficient interval until visibility or $t_0$ limits it. A comparison of two upper bounds alone cannot order the actual errors. For that purpose, if $U_{\rm rel}<L_{\rm world}$ then the relative defect is smaller. If in addition $U_{\rm rel}<\norm r-\norm m$ and $L_{\rm world}>\norm r+\norm m$, the relative trial decreases the cost and the world trial increases it.
+
+\subsection{Convergence on compact sublevel sets}
+A uniform bound on the defect controls the accuracy of a trial. To obtain a rate of convergence we also need to relate the tangent fit to the remaining cost.
+
+\begin{theorem}[Sublevel convergence]\label{statement:bounds-5}
+Let $\mathcal D$ be an admissible domain of physical states and $K=\{s\in\mathcal D:E(s)\le E_0\}$ be compact, with minimum $E_\star$. At each nonoptimal $s\in K$, assume the exact undamped predictor has a valid unit trial in $\mathcal D$. For uniform constants $0\le\gamma<1$ and $0<\eta\le1$, suppose
+\begin{align*}
+ \norm D\le U(s)&\le\gamma\big(\norm r-\norm{r+g}\big),\\
+ \norm g^2&\ge\eta\big(E(s)-E_\star\big).
+\end{align*}
+Then full steps remain in $K$ and, counting a minimizer as fixed,
+\[
+ E(s_n)-E_\star\le
+ [1-(1-\gamma)\eta]^n\big(E(s_0)-E_\star\big).
+\]
+If the minimizer in $K$ is unique, the physical iterates converge to it.
+\end{theorem}
+\begin{proof}
+The triangle inequality gives $\norm{r^+}\le(1-\gamma)\norm{r+g}+\gamma\norm r$. By convexity of the square and $\norm r^2-\norm{r+g}^2=\norm g^2$ this implies $E(s^+)\le E(s)-(1-\gamma)\norm g^2$. Thus the sublevel set is invariant. Substitute the second assumption and iterate. Compactness and continuity make every cluster point a minimizer. Uniqueness then yields convergence of the sequence.
+\end{proof}
+With a common tangent solve the second condition is shared. The first depends on the finite update. For instance $U(s)\le c\norm g^2$ suffices for the first inequality with $\gamma=2c\sqrt{E_0}<1$ by rationalizing the difference of norms. Tighter local bounds can certify a larger sublevel. 
+
+The assumed error bound relates the tangent decrease to the full optimality gap. Compactness alone gives no such bound. In particular a nonoptimal stationary point on the sublevel would violate the second condition.
+At a smooth stationary point in a fixed physical chart, write $f=E/2$ and $G(s)=\Psi_s(-H_s^{-1}\nabla f(s))$. Here the tangent and $H_s$ are expressed in that same chart. At $\nabla f=0$ both partial derivatives of the retraction are the identity. Differentiation gives
+\[
+ \D G=I-H^{-1}\nabla^2 f=-H^{-1}\sum_i r_i\nabla^2 r_i.
+\]
+Both predictors therefore have the same first-order behavior at the solution. Finite-step errors and the approach to the local regime can differ substantially.
+
+This distinction motivates an implementation that uses one base linear system and tests finite proposals against the measured loss. Such a test preserves monotonicity without assuming the uniform rate on an entire sublevel.

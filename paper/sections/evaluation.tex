@@ -1,0 +1,59 @@
+\section{Computational Cost of Reprojection Error Reduction}\label{sec:experiments}\label{ch:15}
+
+Three comparisons separate the effects of a finite curve, a solver and a spectral correction. The data consist of recorded executions on fixed reconstruction graphs. The objectives measure agreement in image space. They do not measure accuracy of the recovered camera trajectories. The numerical algorithms use damping, finite tolerances and backtracking. They do not integrate the stationary differential equation.
+
+\subsection{Finite-step error at a common tangent}
+
+The eleven KITTI odometry sequences 00--10 \cite{kittip,kitti} comprise 23,201 poses, 6,378,951 tracks and 22,219,021 stereo observations. Calibration, the stereo baseline and the first pose are fixed. For each initial reconstruction we first apply the same directly solved Gauss--Newton tangent in the world and relative retractions. At unit step the discrepancy is $\norm{r_{\rm trial}-r-Jd}$ in the three normalized channels. The median of the eleven World-to-relative discrepancy ratios is $229.1$. On sequence 02 the initial squared error is $12.27$. The two unit steps give $822.20$ and $4.64$, respectively. The accepted lengths are $1/4$ and $1$.
+
+A second comparison uses the actual predictors of World and Zero, so that each discrepancy uses its own $Jd$. The mean ratio is $503.7$ and the median is $229.3$. At the first accepted step, before further corrections, the mean relative reduction in root mean squared error (RMSE) of Zero compared with World is $28.6\%$. The common-direction comparison isolates the finite map. The second comparison also includes the linear solution error.
+
+\subsection{Time to a common error threshold}
+
+For Bundle Adjustment in the Large (BAL) \cite{bal,baldata} we use Dubrovnik 356, Ladybug 1197 and the two Venice graphs with 1778 and 427 cameras. On each graph let $F_*$ denote the smaller final sum of squared errors from the recorded World and Zero baselines. Time to threshold is the first recorded accepted time at which $F\le1.01F_*$. The time excludes input and includes the solve and the error check. The reported final RMS is $\sqrt{F/(2N_{\rm obs})}$ in pixels.
+
+World uses a direct Schur solve. Zero uses the relative tree and a block inverse. Control and Mix use identical assembly, damping and recursive response spaces, with relative residual tolerances of $10^{-3}$ in the original and whitened systems. Control takes the world curve. Mix first tests the relative curve at length $\alpha$ and accepts it directly if the decrease exceeds $0.7\alpha$ times the full predicted decrease. Otherwise it compares both curves at that length subject to feasibility.
+\begin{table}[!htb]
+\centering\small
+\caption{BAL reprojection RMS in pixels and time in seconds to reach a squared error within $1\%$ of the better World or Zero endpoint. A dash indicates that the threshold was missed.}\label{tab:acc}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrrr@{}}
+\toprule
+&\multicolumn{4}{c}{Final RMS}&\multicolumn{4}{c}{Time to threshold}\\
+\cmidrule(lr){2-5}\cmidrule(lr){6-9}
+Cameras&World&Zero&Control&Mix&World&Zero&Control&Mix\\\midrule
+\rowinput table-accuracy.tex 
+\midrule
+Total&&&&&65.53&--&21.22&19.11\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+Table~\ref{tab:acc} reports means from three interleaved eight-core rounds for Control and Mix. The earlier baselines have three runs except for a single run on Venice 427 and differ in library and affinity settings. Across the four graphs, time to threshold is $21.22$ seconds for Control and $19.11$ for Mix. Ladybug accounts for $0.98$ seconds of the difference. Mix takes only world updates on both Venice graphs. Their timing differences therefore cannot be attributed to a change of curve.
+
+Total times over the full budgets are $68.42$, $52.44$, $22.10$ and $21.44$ seconds in column order. Zero reaches the common threshold on only one graph. A comparison based on the fixed budgets alone would conceal this difference in attained accuracy.
+
+\subsection{Cost of spectral correction}
+
+On KITTI, Control now denotes the same implementation as Edge with its pair correction disabled. Both retain the relative update, the correction schedule and the stopping tests. The comparison with Control isolates the incremental cost of the paired inverse. Zero is the earlier block solver. Times are means over three eight-thread rounds through backend termination, excluding the front end and file operations. The relative runs include a final verification that follows the timer in the World baseline.
+\begin{table}[!htb]
+\centering\small
+\caption{KITTI stereo bundle adjustment. Times are seconds to termination. Iterations count conjugate gradient steps. The last column gives the excess of the final Edge squared error over the reference in parts per million.}\label{tab:stereo}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
+\toprule
+&\multicolumn{4}{c}{Time}&\multicolumn{2}{c}{Iterations}&Excess\\
+\cmidrule(lr){2-5}\cmidrule(lr){6-7}
+Sequence&World&Zero&Control&Edge&Zero&Edge&ppm\\\midrule
+\rowinput table-stereo.tex 
+\bottomrule
+\end{tabular*}
+\end{table}
+
+Control and Zero both require 297 PCG iterations. Edge needs 221, a reduction of $25.6\%$, with fewer iterations on every sequence. The final squared error exceeds the strict reference by at most $0.479$ parts per million. Relative to Control the total time falls from $4.850$ to $4.610$ seconds. The sample standard deviations of the aggregate times are $0.463$ and $0.645$ seconds, respectively. The three rounds do not establish a stable timing advantage. Zero takes $4.309$ seconds and is faster than Edge on seven sequences. The iteration count and the time comparison therefore support different conclusions.
+
+\section*{Conclusion}
+\phantomsection\label{conclusion}
+A reconstruction determines a point of the positive-depth observation set. Motion of the target turns nearest-point projection into an energy identity, with an additional measure at switches of a global minimizer. The cost of an entire subgraph is needed to compare arbitrary continuations. Along a regular branch, its second derivatives suffice to separate the energy already released by private motion from the energy still available to shared variables. This separation gives the quantity that an approximate camera solve should recover.
+
+For stereo tracks the reduced metric, its complementary forces and the normal curvature follow from the same difference operator. A finite update must still remain visible and control the discrepancy from its tangent. The experiments distinguish this geometric requirement from the cost of solving the tangent system. The main unresolved issue is how to select response spaces whose savings in repeated products repay their construction on each changing graph.

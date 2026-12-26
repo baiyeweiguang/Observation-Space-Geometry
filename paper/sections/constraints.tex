@@ -1,0 +1,138 @@
+\section{Local Image Constraints from Three Views of Four Points}\label{sec:local}\label{ch:3}
+
+On three views of four points there are 24 scalar measurements and, after removal of seven similarity parameters, 23 scene coordinates. This count suggests one equation. Proving the rank assertion requires a local inverse, and extending it to larger graphs requires independence of the equations. We use the shapes reconstructed along the rays. This approach complements descriptions in terms of relative camera tensors \cite{trifocal} and the dependence of epipoles on four correspondences \cite{nister}.
+
+\subsection{Oriented shape coordinates}
+For a labelled list $Y_1,\ldots,Y_k$ in $\R^3$ take $a=Y_2-Y_1$, $b'=Y_3-Y_1$ and $w_j=Y_j-Y_1$. In this paragraph the first three points are noncollinear. Define
+\begin{equation}\label{eq:shape}
+ S(Y)=\big(\norm a^2,\ a\cdot b',\ \norm{b'}^2,\
+       (a\cdot w_j,b'\cdot w_j,(a\times b')\cdot w_j)_{j=4}^k\big).
+\end{equation}
+The last coordinate measures a signed volume.
+
+\begin{proposition}[Oriented coordinates on the rigid-motion quotient]\label{prop:shape}
+Two lists have the same $S$ precisely when they differ by a proper rigid motion. On this chart, $S$ has rank $3k-6$ and kernel equal to the infinitesimal rigid motions.
+\end{proposition}
+\begin{proof}
+Translate $Y_1$ to zero. In a right-handed frame place $a$ on the positive first axis and $b'$ in the upper half of the first two coordinates. The first three invariants uniquely determine these two vectors by a positive square root and a scalar projection. The three row vectors $a\T,(b')\T,(a\times b')\T$ form an invertible matrix of determinant $\norm{a\times b'}^2$. They recover every $w_j$ smoothly, even when its last coordinate vanishes. This supplies a local smooth section. Invariance and the six independent rigid directions give the kernel statement.
+\end{proof}
+
+For a view let $Y_{ij}=z_{ij} \bb(u_{ij})$. Equality between its shape and that of the visible world list is equivalent to the existence of its camera pose. If every view sees the same list, equality of the view shapes is sufficient. For partial visibility the world lists must agree on shared labels in a \emph{single} realization. Scalar distances or unrelated coordinate gauges can conceal a failure of this condition.
+
+\subsection{Local defining equations under complete visibility}
+
+Take $Y_i=(z_{ij}\bb(u_{ij}))_{j=1}^4$ in view $i$. Each shape has six coordinates. Stack $S(Y_2)-S(Y_1)$ and $S(Y_3)-S(Y_1)$ into a map $F$ with twelve components. A zero with positive depths determines a common configuration by Proposition~\ref{prop:shape}. Use a noncollinear anchor triple. Let $\xi=\log z$ entrywise. At a compatible scene write
+\[
+ D_\xi\,d\xi+P_u\,du=0,\qquad D_\xi=\partial_\xi F,\quad P_u=\partial_u F .
+\]
+A common change of log depth rescales the quadratic and cubic invariants homogeneously, so $D_\xi\mathbf1=0$ on a zero of $F$. A pixel velocity lifts precisely when it annihilates all rows $\ell\T P_u$ with $\ell\in\ker D_\xi\T$. This is the identity $(\ker D_\xi\T)^\perp=\im D_\xi$.
+
+\begin{lemma}[Local constraint on a three-view block]\label{lem:block}
+If $\rank D_\xi=11$ and $\rank[D_\xi\ P_u]=12$, the chosen local image branch is a smooth hypersurface in $\R^{24}$. Its normal is spanned by the nonzero row $\ell\T P_u$ for any nonzero left null vector of $D_\xi$.
+\end{lemma}
+\begin{proof}
+Fix one log depth. The other eleven columns are independent because the sole dependence has full support. Choose eleven rows with an invertible minor and solve them for the remaining log depths by the implicit function theorem. Substitution in the last row gives a scalar function $c(u)$ with nonzero differential by the augmented rank. By \propref{prop:shape} its zeros in this neighborhood lift to cameras and points. Differentiating the solved system gives the stated normal.
+\end{proof}
+
+For sparse views with regular anchor triples, write the linearized shape equations as
+$D_i\,d\xi_i+P_i\,du_i-H_i\,dX=0$. Here $H_i$ includes the appropriate point labels. If $K_i$ spans $\ker D_i\T$ in columns, all projected normals are
+\begin{equation}\label{eq:balance}
+ n_i=P_i\T K_i\lambda_i,\qquad
+             \sum_i H_i\T K_i\lambda_i=0.
+\end{equation}
+Indeed a linear combination eliminates the private and shared columns exactly under these two null-space conditions. In particular, adding local constraints without matching their shared columns can lose normals.
+
+The extension to a full set of independent equations uses four operations. Each appends equations with an invertible minor on the newly introduced image coordinates.
+\begin{theorem}[Generation of the conormal space by three-view constraints]\label{thm:local}
+For $m\ge3,n\ge4$ and complete visibility, on a generic regular reconstruction branch the image is locally the common zero set of
+\[
+                       r=2mn-6m-3n+7
+\]
+independent scalar functions of Lemma~\ref{lem:block}. Each reads only three cameras and four tracks. Genericity here excludes the vanishing of finitely many rank and anchor tests for each graph size.
+\end{theorem}
+
+\begin{table}[htbp]\centering\small\setlength{\belowcaptionskip}{5pt}
+\caption{Extension templates. The notation $124/1234$ lists camera labels before the slash and track labels after it. Determinants refer to primitive integer normal rows restricted to new coordinates.}
+\label{tab:piv}
+\begin{tabular}{@{}llrr@{}}
+\toprule
+Step & Blocks & Rows & Absolute minor\\\midrule
+Seed & $123/1234$ &1& $619120$\\
+Camera 4 & $124/1234,\ 134/1234$ &2& $331200449343$\\
+Track 5 & $123/1235,\ 123/1245,\ 123/1345$ &3& $379846330875000$\\
+Edge $(4,5)$ & $234/1235,\ 234/1245$ &2& $51367680$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proof}
+The witness for Table~\ref{tab:piv} has identity rotations, centers $0,e_1,e_2,(1,1,1)$ and points
+\[
+                  (1,0,4),\ (0,1,5),\ (-1,-1,6),\ (2,2,7),\ (-2,-1,5).
+\]
+Computing the left kernel in each block, clearing denominators and dividing out row content gives the displayed minors. Write $x_{ij},y_{ij}$ for the two coordinates of an observation. The columns of the four minors are respectively $x_{11}$, $(x_{41},y_{41})$, $(x_{15},y_{15},x_{25})$ and $(x_{45},y_{45})$. The same rational elimination verifies the ranks in Lemma~\ref{lem:block}, $\rank J_h=32$, $\rank N=8$, and $NJ_h=0$, where $J_h$ is the forward image differential and $N$ stacks the normals. All tests can be expressed by nonzero polynomial minors after clearing positive denominators. Each relabelled test is nontrivial on the connected analytic parameter space before restricting to positive depths. Their finite intersection is dense on the open positive-depth domain.
+
+Use the seed and add cameras on the first four tracks. Then add each track on the first three cameras and fill each missing edge using the final template with camera 4 relabelled. Old rows vanish on new columns. The block triangular count gives $1+2(m-3)+(n-4)(3+2(m-3))=r$.
+
+The seed has only common scale left in the depth kernel, hence only the similarity gauge in the scene kernel by the smooth shape section. A new camera is rigid relative to the old scene through a regular block. A new point is fixed infinitesimally by two nonparallel rays. Adding a measurement introduces no new scene variable. Thus after gauge fixing, the forward map $h$ has injective differential of rank $6m+3n-7$. Choose a coordinate projection $p$ of that dimension for which $p\circ h$ is locally invertible. If $c$ stacks the scalar functions, $(p,c)$ is also locally invertible since $\ker dc=\im dh$. In these coordinates the image is precisely $c=0$ near the chosen branch.
+\end{proof}
+
+\subsection{Obstructions on sparse cycles}
+
+Complete visibility supplies the anchor subgraphs used in each extension. Sparse visibility may leave only pairwise pose estimates around a cycle. Compatibility of these estimates constrains their ordered product.
+\begin{proposition}[Failure of bounded tests on sparse observation rings]\label{prop:ring}
+For any fixed $b$, a conjunction of image predicates each reading at most $b$ cameras cannot describe every regular sparse branch, even locally, without auxiliary variables.
+\end{proposition}
+\begin{proof}
+Take $k>\max(3,b)$ cameras on a ring. Each neighboring pair shares five tracks private to that pair. Use nonzero baselines spanning $\R^3$ and a regular two-view branch on every pair. The $20$-row two-view differential at the first two witness cameras and the five points above has a maximal minor $2407/28588707000000000000$. Thus each pair is locally invertible modulo similarity. Generic choices satisfy all tests simultaneously.
+
+Any proper camera subset induces a forest. Small perturbations of its image coordinates extend along its edges, choosing scales near the original ones. Singly visible points can be placed on their rays. Completing the unused images by projection preserves positivity. In contrast, the full cyclic product of relative rotations must equal the identity, imposing three independent scalar conditions since the last rotation is thereby determined. Once rotations close, the baseline lengths $a_i>0$ satisfy $\sum_i a_i d_i=0$ in common unit directions $d_i$. Three independent directions let us solve for three lengths continuously while keeping the others fixed. Hence the full branch has codimension three. Every proper camera projection contains a neighborhood, so no such conjunction can detect the missing three constraints.
+\end{proof}
+
+This obstruction concerns predicates in the original image coordinates. It is consistent with the bounded number of links in Theorem~\ref{thm:lift}, where the extra frames propagate compatibility through the graph.
+
+\subsection{Tangent projection}\label{sec:method}
+
+In a regular chart $s$ write $f(s)=h_G(s)$, $J=\D f(s)$ and $r=f(s)-y$. By the inverse function theorem a choice of independent output coordinates makes the image of a neighborhood a smooth graph, which we call a \emph{sheet}. Its tangent space is $\im J$. With the Euclidean identification of vectors and covectors its normal space is $\ker J\T$. A tangent image velocity is the first derivative of a curve on this sheet.
+\begin{proposition}[Orthogonal projection onto the image tangent space]\label{prop:tangent}
+When $J$ has full column rank, the minimizing image velocity for $\norm{r+Jd}^2$ is
+\[
+            g=Jd=-J(J\T J)^{-1}J\T r.
+\]
+It is independent of the regular coordinates on the scene. On the branch of Theorem~\ref{thm:local} the remaining residual belongs to the span of the normals constructed there.
+\end{proposition}
+\begin{proof}
+The normal equations give $J\T(r+Jd)=0$. A coordinate change multiplies $J$ on the right by an invertible matrix and preserves its range. The orthogonal complement of this range is exactly the normal space.
+\end{proof}
+
+A second construction of the same velocity uses image constraints alone. Stack their normal rows into $N$, so that $\ker N=\im J$. Let $e=-r$ and let $\Sigma\succ0$ be a covariance matrix. Minimization in the $\Sigma^{-1}$ metric gives
+\begin{equation}\label{eq:projector}
+ \delta u=e-\Sigma N\T(N\Sigma N\T)^\dagger Ne .
+\end{equation}
+
+The dagger denotes the Moore--Penrose inverse. Indeed $Ne$ lies in $\im(N\Sigma N\T)=\im N$, so $N\delta u=0$. The correction $\Sigma^{-1}(e-\delta u)$ lies in $\im N\T$. With $\Sigma=I$ this recovers the preceding proposition, even with redundant normal rows.
+
+Write $\norm w_{\Sigma^{-1}}^2=w\T\Sigma^{-1}w$. For a full-rank chart the same velocity can be obtained without constructing any constraint functions. The weighted normal equations read $J\T\Sigma^{-1}(Jd-e)=0$. Since $J\T\Sigma^{-1}J$ is positive definite, the solution gives the operator identity
+\[
+ J(J\T\Sigma^{-1}J)^{-1}J\T\Sigma^{-1}
+ = I-\Sigma N\T(N\Sigma N\T)^\dagger N .
+\]
+Both sides fix $\im J$ pointwise and vanish on $\Sigma\im N\T$. These spaces intersect only at zero. Indeed $Jd=\Sigma N\T a$ implies $\norm{Jd}_{\Sigma^{-1}}^2=d\T J\T N\T a=0$. Their dimensions add to the ambient dimension by $\ker N=\im J$. This also proves the equality without any choice of normal basis.
+
+There is a corresponding identity for the removable error. Orthogonality in the weighted inner product yields
+\[
+ \min_d \norm{r+Jd}_{\Sigma^{-1}}^2
+   =(Nr)\T(N\Sigma N\T)^\dagger(Nr),\qquad
+ \norm{r}_{\Sigma^{-1}}^2-\min_d \norm{r+Jd}_{\Sigma^{-1}}^2
+   =\norm{\delta u}_{\Sigma^{-1}}^2 ,
+\]
+Thus the normal rows of Theorem~\ref{thm:local} determine the optimal linearized value as well as the fitted change. The rows are supported on small observation blocks. Their Gram matrix can still couple many blocks through shared pixels. Local generation of the normals gives no locality guarantee for the inverse in~\eqref{eq:projector}.
+
+To identify the derivative described by this calculation, suppose $f(s)=y$ and perturb the target to $y+\varepsilon e$. A differentiable stationary lift $s(\varepsilon)$ through $s$ satisfies
+\[
+ \D f(s(\varepsilon))\T\Sigma^{-1}
+       \big(f(s(\varepsilon))-y-\varepsilon e\big)=0 .
+\]
+At $\varepsilon=0$ the residual vanishes. Differentiation then gives exactly the weighted normal equations for $d=s'(0)$. The same differentiation at a nonzero residual also differentiates the first factor.
+
+At exact fit a change in the data and a change in the fitted image agree in their tangential component. At a nonzero residual the tangent plane turns as the fit moves. We next determine the contribution of that rotation to the projection derivative.

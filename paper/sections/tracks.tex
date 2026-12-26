@@ -1,0 +1,90 @@
+\section{Point Elimination along Stereo Tracks}\label{sec:metric}\label{ch:11}
+
+The preceding sections apply to an arbitrary graph in a regular chart. A calibrated stereo sequence permits an explicit construction of the reduced operator in the image coordinates themselves. Its key property is that the differential of one stereo measurement is invertible as a map from a three-dimensional point displacement. This permits elimination by differences along each track.
+
+\subsection{Difference metric of a stereo track}
+
+Write $R_i$ for the world-to-camera rotation, so that camera coordinates are $R_i(P_t-C_i)$. In this part $t$ indexes a landmark track unless it is used as a path parameter. The convention for an infinitesimal rotation is $\delta R_i=[\omega_i]_\times R_i$, where $[u]_\times w=u\times w$. The direction of a relative twist refers to the apparent motion of the scene. We report the full squared error $E=2\loss$.
+Consider a calibrated stereo rig with fixed baseline $B>0$. We fix the first pose, assume contiguous tracks and minimize the unweighted sum of squared normalized residuals $E$. Each stereo measurement has three coordinates
+\[
+ \pi(X,Y,Z)=(X/Z,Y/Z,(X-B)/Z),\qquad Z>0.
+\]
+At a given point $P_t$ in view $i$, write $r_i$ for prediction minus measurement and $J_i$ for the derivative of the prediction with respect to the world point. We suppress $t$ within one track. Since $\abs{\det J_i}=B/Z_i^4$, a pixel displacement has a unique first-order lift to world axes. Put
+\[
+ A_i=J_i^{-1},\quad W_i=J_i\T J_i,\quad V_i=A_i A_i\T,\quad b_i=A_i r_i.
+\]
+Let $D_t$ take successive forward differences along the track. Set $W=\diag_i W_i$, $V=\diag_i V_i$ and $K_t=D_t V D_t\T$. The diagonal blocks of $K_t$ are $V_i+V_{i+1}$ and neighboring blocks are $-V_{i+1}$. Thus the inverse metric of the differences is local even for a long track.
+
+The inverse $V_i=W_i^{-1}$ expresses the lifted measurement metric. The nullspace of $D_t$ consists precisely of constant three-vectors repeated over the track. Since $D_t$ has full row rank, $K_t$ is positive definite on the difference coordinates. A singleton contributes no differences and has no reduced camera cost.
+\begin{theorem}[Point elimination by differences]\label{thm:fiber}
+Use world axes for a relative twist $d_e=(\omega_e,u_e)$ on edge $e=(i,i+1)$. Choose its origin at $C_{i+1}$ so that
+$G_{te}d_e=\omega_e\times(P_t-C_{i+1})+u_e$.
+Let $G_t$ collect these actions on the edges crossed by $t$. After minimization over the point increment, the linearized cost of the track is
+\[
+ \min_{D_t x=D_t b+G_t d} x\T W x
+   = (D_t b+G_t d)\T K_t^{-1}(D_t b+G_t d).
+\]
+\end{theorem}
+\begin{proof}
+Write $\alpha_i=R_i\T\omega_i$ for the left rotation increment in world axes. The apparent displacement of the point is
+$\delta P_t+\alpha_i\times(P_t-C_i)-\delta C_i$.
+Taking differences cancels $\delta P_t$, gives $\omega_e=\alpha_{i+1}-\alpha_i$ and leaves a translation independent of the point. Conversely a shared point displacement spans the kernel of $D_t$. This proves the fiber description for the lifted linearized residual. For a prescribed difference $a$, the lift $VD_t\T K_t^{-1}a$ has difference $a$ and is $W$-orthogonal to every constant displacement. Its squared norm gives the formula.
+\end{proof}
+
+More explicitly, $u_e=\delta C_i-\delta C_{i+1}-\alpha_i\times(C_{i+1}-C_i)$. Together with $\omega_e=\alpha_{i+1}-\alpha_i$, these equations recover all pose increments by forward recursion from the fixed first pose. For the track the minimum also follows by writing any lift as $VD_t\T K_t^{-1}a+\mathbf 1\otimes p$. The second summand adds exactly $p\T(\sum_i W_i)p$ to the squared norm.
+
+\subsection{Complementary bounds on the reduced energy}
+Define
+\[
+ H=\sum_t G_t\T K_t^{-1}G_t,\quad h=\sum_t G_t\T K_t^{-1}D_t b,
+\]
+\[
+ p_t=\Big(\sum_i W_i\Big)^{-1}\sum_i J_i\T r_i,\quad
+ p_0=\sum_t p_t\T\Big(\sum_i W_i\Big)p_t .
+\]
+With $H$ positive definite, the largest linearized decrease is $p_0+h\T H^{-1}h$. The first term comes from the weighted projection onto constant displacements. The second comes from choosing $d=-H^{-1}h$.
+
+Here $H$ is the reduced Gauss--Newton matrix. We use $h$ for the gradient, so the right-hand side of Section~\ref{sec:ops} is $-h$. To see the constant term, split $b$ into its $W$-orthogonal projection $\mathbf1\otimes p_t$ on constants and the minimum lift of $D_t b$. The first contribution sums to the scalar $p_0$. Expanding the costs on differences gives $E-p_0+2h\T d+d\T Hd$. This derivation uses no approximation beyond the original tangent model.
+
+There is also a dual estimate which requires only equilibrated forces. A feasible initialization is $\lambda_t=K_t^{-1}D_t b$. The optimal force is $K_t^{-1}G_tH^{-1}h$.
+\begin{theorem}[Complementary energy on the edges]\label{thm:complement}
+Take any trial $a$ and forces $\lambda_t$ satisfying $\sum_t G_t\T\lambda_t=h$. Then
+\[
+ 2h\T a-a\T H a\ \le\ h\T H^{-1}h\ \le\ \sum_t\lambda_t\T K_t\lambda_t.
+\]
+The width is $\sum_t\norm{K_t^{1/2}\lambda_t-K_t^{-1/2}G_t a}^2$.
+\end{theorem}
+\begin{proof}
+Expanding the squares and applying equilibrium gives the width. Maximizing the lower endpoint over $a$ gives the middle term. Equality on both sides holds at $a=H^{-1}h$ and $\lambda_t=K_t^{-1}G_t a$.
+\end{proof}
+
+In particular the difference between the reduced energy and the lower bound is $\norm{a-H^{-1}h}_H^2$. Taking $a=H^{-1}h$ in the width formula proves the upper bound for every feasible force. Both inequalities are equalities at the solutions just given.
+
+\paragraph{Local minimization of complementary energy.}
+For edge $e=(i,i+1)$ put $F_{te}=V_i+V_{i+1}$ and
+$q_{te}=V_i\lambda_{t,e-1}+V_{i+1}\lambda_{t,e+1}$, with missing neighbors zero. Define $M_e=\sum_{t\ni e}G_{te}\T F_{te}^{-1}G_{te}$. With positive definite $M_e$, the update
+\[
+ a_e=M_e^{-1}\Big(h_e-\sum_{t\ni e}G_{te}\T F_{te}^{-1}q_{te}\Big),\qquad
+ \lambda_{te}=F_{te}^{-1}(q_{te}+G_{te}a_e)
+\]
+minimizes the upper endpoint over that edge under equilibrium. Indeed the linear part of the conditional quadratic is $-2q_{te}\T\lambda_{te}$ and $a_e$ enforces the six constraints. Starting with $q=0$ gives a feasible initialization. Each subsequent update decreases the energy by the squared change in the $F$ metric.
+
+Even edges can update simultaneously, followed by odd edges. On the homogeneous equilibrium kernels, whiten each color by its diagonal metric. The restricted quadratic then has identity diagonal blocks and off-diagonal blocks $C,C\T$. Positive definiteness gives $I-C\T C\succ0$. An odd error $v$ induces even error $-Cv$ and then odd error $C\T Cv$. This gives a contraction on each fixed problem. The estimate need not stay separated from one as tracks grow. The complementary iteration provides an independent bound on the linear solve. The timings below use primal solvers.
+
+\subsection{Rank across an edge cut}
+
+Partition the ordered relative pose increments at an edge cut. Only tracks with increments on both sides can couple the two sets of variables. For each such track, the inverse difference metric has a low-rank cross block even when it is dense. This follows from the three coordinates of the shared point at the cut.
+\begin{proposition}[Rank across an edge partition]\label{prop:across}
+Split the ordered edge indices at a cut. If $m$ tracks use edges on both sides, then the off-diagonal block of $H$ has rank at most $3m$.
+\end{proposition}
+\begin{proof}
+A track confined to one side contributes zero. For a crossing track split $K_t$ into diagonal blocks $A,D$ and upper block $C$. Only one neighboring pair straddles the cut, so $\rank C\le3$. The upper off-diagonal block of the inverse is $-A^{-1}C(D-C\T A^{-1}C)^{-1}$. Its product with the left and right actions of $G_t$ has rank at most three. Sum over tracks.
+
+A second factorization follows directly from the observations. For one track stack the point derivatives in $B$ and put $\Pi=I-B(B^\top B)^{-1}B^\top$. In a common twist basis, the column for an edge $e$ is $B c_e$ on observations strictly after $e$ and zero elsewhere. Here $c_e$ is the velocity of the point under the corresponding unit twist, with sign fixed by the residual convention. Write $X_0,Y$ for the left and right column families and $C$ for the left point velocities. Since $\Pi B=0$, we may replace $X_0$ by $X=X_0-BC$. The new left columns are supported before or at the left edges. The right columns are supported strictly after the right edges. Thus $X^\top Y=0$ and
+\[
+ X_0^\top\Pi Y=-(X^\top B)(B^\top B)^{-1}(B^\top Y).
+\]
+One outer factor vanishes unless the track uses both sides. Concatenating the remaining factors gives a factorization through $\R^{3m}$.
+\end{proof}
+
+This rank concerns a quadratic model at one configuration. The separation rank in Section~\ref{sec:views} concerns approximation of a nonlinear cost over a whole neighborhood. The two ranks answer different questions even when the underlying track is the same.

@@ -1,12 +1,35 @@
 # Observation-Space Geometry
 
-[Preprint](Observation-Space-Geometry.pdf) · [Lean 4 proofs](formal/) · [Main experiment](solver/parallel/) · [All 330 trials](solver/parallel/runs.csv)
+[Preprint](Observation-Space-Geometry.pdf) · [LaTeX source](paper/main.tex) · [Lean 4 proofs](formal/) · [Theorem index](OSG-Proofs.md) · [Stereo experiments](solver/parallel/) · [All 330 trials](solver/parallel/runs.csv)
 
-Observation-space geometry studies the image measurements that calibrated scenes can realize at positive depth. The paper develops local constraints, boundary values under elimination, relative reconstruction paths, stereo track metrics and equilibrated edge stresses. A rank-six matrix on a shared point cloud describes its rigid contribution to normal curvature. The rank bound applies to an individual stress.
+Observation-space geometry studies the image measurements that calibrated scenes can realize at positive depth. The paper derives the loss reduction along a moving projection, characterizes the information a subgraph must retain at its boundary, and bounds the energy recovered by spectral corrections. It then applies these results to relative bundle adjustment.
+
+The 62-page preprint develops the main arguments through page 40. References and six technical appendices follow. To rebuild the paper with XeLaTeX, run `sh paper/build.sh` from the repository root. The output is `paper/Observation-Space-Geometry.pdf`.
+
+## Lean 4
+
+The [proof index](OSG-Proofs.md) maps 70 numbered results to their Lean declarations, including 41 results in the main text and 29 in the appendices. The [crosswalk](docs/trace.tsv) preserves earlier theorem numbers. The [declaration index](docs/theorems.tsv) gives source locations and recorded axiom dependencies for 4,110 theorems and lemmas, including intermediate results.
+
+Run `python3 verify.py` to check statement hashes, page numbers, declaration names and archived axiom reports. For a Lean build with the pinned Lean and mathlib v4.26.0, run the following from the repository root with Elan installed.
+
+```sh
+cd formal
+lake update
+lake exe cache get
+lake build Audit StereoAudit PathAudit FullAudit
+```
+
+[OSGPath](formal/OSGPath.lean) develops projection dynamics and spectral estimates. [OSGFull](formal/OSGFull.lean) collects the extended proofs. The [path](formal/PathAudit.lean) and [full](formal/FullAudit.lean) audit targets query their axiom dependencies. For an independent rebuild and comparison against the five saved reports, run `sh formal/check.sh` from the repository root after installing the dependencies.
+
+[Integrated.lean](formal/Integrated.lean) covers a guarded step, [Loop.lean](formal/Integrated/Loop.lean) constructs the next scene, and [Rate.lean](formal/Integrated/Rate.lean) gives conditional local error bounds. [Audit.lean](formal/Audit.lean) imports the integrated and earlier proofs and requests axiom reports. The formal guarantees concern the real-valued model under the stated hypotheses. They do not certify the compiled program or its timing.
+
+[StereoAudit.lean](formal/StereoAudit.lean) imports the five additional stereo modules and lists 47 axiom checks. These cover the stress factorization and action, polarization, energy comparisons and conditional bounds. See the statements for the exact hypotheses.
 
 ## Stereo bundle adjustment
 
-OSG Zero is the primary solver in this revision. It assembles a reduced matrix in relative motion coordinates, solves by block-preconditioned conjugate gradients and reuses the base operator for pullback corrections. Local and Stress replace PCG with overlapping windows. Stress also contracts the equilibrated edge forces to form its first correction. All three retain local matrix factorizations and avoid a global camera factorization.
+OSG Zero is the primary solver in the 330-trial benchmark. It assembles a reduced matrix in relative motion coordinates, solves by block-preconditioned conjugate gradients and reuses the base operator for pullback corrections. Local and Stress replace PCG with overlapping windows. Stress also contracts the equilibrated edge forces to form its first correction. All three retain local matrix factorizations and avoid a global camera factorization.
+
+The following timings refer to that benchmark. Section 15 of the preprint reports a separate comparison with spectral corrections.
 
 On the fixed graphs for KITTI odometry 00–10, Zero reached a shared reprojection target in **3.158 s** across the eleven graphs at eight threads, compared with **28.988 s** for our world-coordinate Eigen implementation. This gives **9.18×** at the target. The ratio through automatic termination was **9.55×**. We selected one method by aggregate time and kept it across all graphs. These are solver times without image processing, graph loading or trajectory evaluation.
 
@@ -18,21 +41,6 @@ On the fixed graphs for KITTI odometry 00–10, Zero reached a shared reprojecti
 | Stress | 12.837 s | 5.736 s | 3.658 s | 5.302 s |
 
 Each time is the mean of three complete rounds. [Per-sequence statistics](solver/parallel/summary.csv) include sample standard deviations and native termination costs. [Initial full-step defects](solver/parallel/defects.csv) compare a separate common direct tangent solve. No graph has been removed. World misses a second, stricter target on 01.
-
-## Lean 4
-
-Use Lean and mathlib v4.26.0. With Elan installed, run the following in a fresh checkout.
-
-```sh
-cd formal
-lake update
-lake exe cache get
-lake build Audit StereoAudit
-```
-
-[Integrated.lean](formal/Integrated.lean) covers a guarded step, [Loop.lean](formal/Integrated/Loop.lean) constructs the next scene, and [Rate.lean](formal/Integrated/Rate.lean) gives conditional local error bounds. [Audit.lean](formal/Audit.lean) imports the current and earlier proofs and requests axiom reports. The formal guarantees concern the real-valued model under the stated hypotheses. They do not certify the compiled program or its timing.
-
-[StereoAudit.lean](formal/StereoAudit.lean) imports the five additional stereo modules and lists 47 axiom checks. These cover the stress factorization and action, polarization, energy comparisons and conditional bounds. See the statements for the exact hypotheses.
 
 ## Main experiment
 

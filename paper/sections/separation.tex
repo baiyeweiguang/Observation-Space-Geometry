@@ -1,0 +1,241 @@
+\section{Separation Rank across Camera Cuts}\label{sec:smooth}\label{ch:7}
+
+Consider a camera partition $L\mid R$. After point elimination a single track can depend on cameras on both sides. We measure the cost of representing this dependence by the number of alternatives in a minimum of additively separated functions. On a finite grid this is the form of the min-plus factorization underlying Barvinok rank \cite{tropical}. Allowing a uniform error moves the problem to approximation of a continuous kernel \cite{gaubert}.
+
+\subsection{Mixed derivatives of separated minima}
+Split the argument of a cost $K$ into $(x,y)$. Let $\brk_\eps(K)$ be the least number of terms in a function $\min_j(f_j(x)+g_j(y))$ within uniform error $\eps$ of $K$. Write $\brk_\eps^+$ for the least count when the approximation must also majorize $K$. A finite count gives a message with one discrete choice shared by the two sides.
+
+Write $M=K_{xy}$ for the mixed derivative matrix of a smooth real kernel in open Euclidean coordinate sets. All local results allow shrinking to closed product boxes with the reference point in their interiors. Constants in $\Theta$ depend on those boxes.
+
+Suppose first that $K$ is obtained by minimizing $U(x,z)+V(z,y)$ in $z\in\R^r$. Assume the optimum is a smooth interior branch with positive pivot $D=U_{zz}+V_{zz}$. Differentiation of $U_z+V_z=0$ gives $z_y=-D^{-1}V_{zy}$. The envelope derivative $K_x=U_x$ then gives
+\begin{equation}\label{eq:mixrank}
+             K_{xy}=-U_{xz}D^{-1}V_{zy}.
+\end{equation}
+The mixed rank is thus bounded by the dimension of the shared continuous variable. This rank is unchanged by invertible changes of coordinates made separately on the two sides. A transformation mixing the sides can change it.
+
+\subsection{Approximation bounds at constant rank}
+
+Constant mixed rank permits a local converse to~\eqref{eq:mixrank}. Its proof has two independent ingredients. A crossed difference forces distinct discrete labels even for nonsmooth approximants. A smooth factorization realizes the matching exponent by discretizing a latent variable of minimal dimension.
+\begin{theorem}[Constant mixed rank]\label{thm:normal}
+Suppose $\rank M=r$ on an open neighborhood. On sufficiently small product boxes there is a representation
+\begin{equation}
+ K(x,y)=\min_{z\in Z}\{U(x,z)+V(z,y)\},\qquad Z\subset\R^r ,
+ \label{eq:normal}
+\end{equation}
+with smooth terms, an interior minimizer and uniformly positive definite Hessian in $z$ for $r>0$. On these boxes,
+\[
+              \brk_\eps(K),\ \brk^+_\eps(K)=\Theta(\eps^{-r/2})
+                         \quad(\eps\downarrow0).
+\]
+For the lower bound it suffices that the mixed rank is at least $r$ at a single interior point. When $r=0$ the exact rank is one.
+\end{theorem}
+
+\begin{proof}
+If one summand wins at both $(x,y)$ and $(x',y')$, add its values at the two crossed pairs. Their sum equals its sum at the original pairs. Since at either crossed pair it is at least $K-\eps$,
+\[
+ K(x,y')+K(x',y)-K(x,y)-K(x',y')\le4\eps .
+\]
+For $r>0$ choose full column rank matrices $P,S$ with $P\T M_0 S=-I_r$ at an interior point $(x_0,y_0)$. Restrict to $x=x_0+Pu$, $y=y_0+Sv$. On a small cube the symmetric part of the new mixed matrix is at most $-I_r/2$ as a quadratic form. For any two labels $u,v$ integrating over the parallelogram of parameter pairs $(u+\alpha d,u+\beta d)$, $d=v-u$, gives
+\[
+ K(u,v)+K(v,u)-K(u,u)-K(v,v)
+  =-\int_0^1\!\!\int_0^1 d\T K_{uv}(u+\alpha d,u+\beta d)d\,
+     \dd\alpha\,\dd\beta\ge \tfrac12\norm{d}^2 .
+\]
+Here $K$ denotes the restriction. A lattice with spacing $4\sqrt\eps$ has $\Omega(\eps^{-r/2})$ labels in a fixed cube. The crossed difference exceeds $4\eps$, so these diagonal labels must use different summands.
+
+For product grids covering the ambient box with radius $o(\sqrt\eps)$ the same witness survives rounding. Indeed the two edge vectors change by $o(\norm d)$ uniformly over distinct labels, and uniform continuity of $M$ changes the integral by $o(\norm d^2)$. The upper bounds restrict to any grid.
+
+\emph{A local minimum from two level sets.}
+The closed form $\sum_{ij} M_{ij}\dd x_i\wedge\dd y_j$ suggests a Darboux chart \cite[Theorem 2.10]{darboux}. We give an elementary construction using the inverse function theorem. It includes $r=0$, with the coordinate space then a singleton.
+
+We use the following local observation twice. Let $D F$ be onto at a point $a$ and suppose $\ker D F\subseteq\ker D H$ nearby. Take a linear complement of $\ker D F(a)$ and use $F$ together with the projection onto $\ker D F(a)$ as coordinates. In a product neighborhood $H$ has zero derivative in the second coordinate, so it depends smoothly on $F$ alone. In particular its value is unchanged if we move along a level set to a nearby smooth section.
+
+Put $A(x,y)=K_x(x,y)$, viewed as a column. Fix matrices $P,Q$ with $r$ columns and $P\T M_0Q=I_r$ at $a=(x_0,y_0)$. Write $Y(w)=y_0+Qw$. The map $F(x,y)=(x,P\T A(x,y))$ is a submersion at $a$ since $P\T M_0Q$ is invertible. Nearby, $P\T M Q$ remains invertible. The rows of $P\T M$ therefore span the row space of $M$ by the constant rank hypothesis. Thus $\ker D F\subseteq\ker D A$. The section with $y=Y(w)$ is obtained by solving
+\[
+    P\T A(x,Y(w))=P\T A(x,y).
+\]
+The solution $w=w(x,y)$ is smooth, $w(a)=0$, and the level-set observation gives $A(x,Y(w))=A(x,y)$. At $a$ we have $w_x=0$ by differentiation.
+
+Set $B(x,w)=Q\T K_y(x,Y(w))$ and change coordinates by
+\[
+    z=w+B(x_0,w)-B(x,w).
+\]
+For fixed $x$ this has a smooth local inverse $w=W(x,z)$, since the change is the identity at $x=x_0$. Denote the resulting label by $z(x,y)$. At $a$ its derivative satisfies $z_xP=-I_r$. Define
+\[
+ U(x,z)=K(x,Y(W))-K(x_0,Y(W))-\tfrac12 W\T W+z\T W .
+\]
+The coefficient of $\dd W$ vanishes by the defining equation of $z$. Consequently $U_z=W$ and $U_x(x,z(x,y))=A(x,y)$. The derivative of $K(x,y)-U(x,z(x,y))$ vanishes on the kernel of the submersion $(x,y)\mapsto (z(x,y),y)$. A second application of the observation gives a smooth $V(z,y)$ with
+\[
+       K(x,y)=U(x,z(x,y))+V(z(x,y),y).
+\]
+Differentiation in $x$ and surjectivity of $z_x$ give $V_z(z(x,y),y)=-w(x,y)$. At the base point, differentiating this last identity in $x$ gives $V_{zz}=0$ since $w_x=0$. Also $U_{zz}=I_r$ since $W(x_0,z)=z$. Shrink to a common convex closed $z$ box where $U_{zz}+V_{zz}\succeq I_r/2$ and all labels are interior. The stationary value is the unique minimum in \tagref{eq:normal}.
+
+\emph{Discretization.}
+Let the largest operator norm of the $z$ Hessian on the compact product be $L$. An $h$-net in Euclidean norm in $Z$ gives an upper approximation with error at most $Lh^2/2$ by Taylor expansion at the stationary point. Taking $h=\sqrt{2\eps/L}$ proves the upper bound.\end{proof}
+
+This argument measures the number of separated functions, allowing each function arbitrary dependence on its own variables. It does not bound the memory required to store one such function. To apply the result to a camera problem we will need a second representation of the same local information.
+
+\paragraph{Dual slope coordinates.}
+For a sum $Q$ of positive quadratics on the separate camera blocks, the smallest offset at a given slope is
+\begin{equation}\label{eq:tight}
+ \slot_F(p)=\max_{x}\{F(x)-Q(x)-p\cdot x\}.
+\end{equation}
+The maximum is over a compact product box. If $F-Q$ is concave and differentiable, then $F(x)=Q(x)+\inf_p(\slot_F(p)+p\cdot x)$ by using the tangent slope at $x$.
+\begin{proposition}[Interior dual coordinates]\label{prop:inverse}
+Suppose $S=Q-F$ has positive definite Hessian throughout a convex box and $x(p)$ is an interior maximizer of \tagref{eq:tight}. At corresponding points
+\[
+       \nabla_p\slot_F=-x(p),\qquad
+       \nabla_p^2\slot_F=(\nabla_x^2 S)^{-1},\qquad
+       \rank(\slot_F)_{LR}=\rank F_{LR}.
+\]
+\end{proposition}
+\begin{proof}
+Differentiate $\nabla S(x(p))=-p$. For a symmetric positive definite block matrix with diagonal blocks $A,D$ and off-diagonal block $B$, the off-diagonal block of the inverse is $-A^{-1}B(D-B\T A^{-1}B)^{-1}$. Both outside factors are invertible. The quadratic $Q$ has zero mixed block on the cut.
+\end{proof}
+
+\paragraph{Scope of the correspondence}
+The rank in Proposition~\ref{prop:inverse} is ordinary matrix rank. The map $p\mapsto x(p)$ is a local diffeomorphism and need not respect the cut. We transfer a local exponent by applying the mixed-derivative argument on each side of the transform separately. Boundary maximizers, different active branches and singular Hessians require additional analysis.
+
+\subsection{Separation rank under complete visibility}\label{sec:views}
+A calibrated camera has center $C_i$, camera-to-world rotation $U_i$ and six independent local coordinates $x_i$. Put $\pi(q)=(q_1/q_3,q_2/q_3)$ and
+\[
+ q_{ia}=U_i\T(X_a-C_i),\qquad
+ \ell_{ia}(x_i,X_a)=\tfrac12\norm{\pi(q_{ia})-y_{ia}}^2 .
+\]
+For $k\ge3$ views and $N\ge1$ points each observed in every view define
+\begin{equation}
+       F(x)=\sum_{a=1}^N\inf_{X_a:\ (q_{ia})_3>0\ \forall i}
+                                 \sum_{i=1}^k\ell_{ia}(x_i,X_a).
+       \label{eq:ba}
+\end{equation}
+Data are consistent at the reference. Nearby camera arguments vary independently with the data held fixed. No pose is fixed as a gauge in this statement. We study a function of all poses before minimizing them. A gauge restriction can change the cut dimensions.
+
+\begin{theorem}[Complete observation law]\label{thm:main}
+For a generic visible reference as specified below, take sufficiently small fixed product boxes of camera coordinates about the reference. For \tagref{eq:tight} choose each curvature sufficiently large and take sufficiently small product slope boxes about its interior reference slope. For $K=F$ or $\slot_F$, every nonempty bipartition with $t=\min(|L|,|R|)$ satisfies
+\begin{equation}
+       \boxed{\displaystyle
+        \brk_\eps(K;L|R)=\Theta\!\left(\eps^{-\min(3N,6t)/2}\right).}
+        \label{eq:law}
+\end{equation}
+The one-sided rank has the same order. A min-plus train is a sum of local functions, each depending on one camera and its two adjacent discrete indices, minimized jointly over those indices. A bond is the number of choices for one index. Fixing an index separates the two sides of its cut. In any camera order the smallest possible maximum bond of a min-plus train has order
+\[
+           \Theta\!\left(\eps^{-\min(3N,6\lfloor k/2\rfloor)/2}\right).
+\]
+\end{theorem}
+
+Here generic means outside a finite union of proper algebraic exceptional sets in center, rotation and point coordinates, intersected with open visibility conditions. Local rational rotation charts suffice. We prove nonvanishing already for generic centers and points with parallel reference rotations. This also implies nonvanishing on the full family in a rational chart containing the identity. All orientations can vary in the local cost. Constants depend on the fixed scene, $k,N$, curvature and window size.
+
+\paragraph{Localization of the point minimum.}
+Suppose every reference point has two nonparallel sight lines, each determined by a camera and a calibrated pixel. For each point choose a small convex closed ball $Z_a$ about the true point, with strictly positive depths on the product of the ball and a small camera neighborhood. At exact fit the point Hessian is a sum of squared projection Jacobians. Its kernel is the intersection of the sight-line directions, hence trivial. The point objective is uniformly strongly convex throughout smaller balls and camera boxes.
+
+The global point infimum agrees there with the minimum in the ball. Otherwise a sequence of camera states approaching the reference admits trials outside the ball with errors tending to zero, since the true point is feasible and has cost tending to zero. Such trials have directions converging to the reference rays. An unbounded point subsequence would give all cameras the same limiting direction. A bounded subsequence has a limit on both closed rays, necessarily their unique intersection. Both conclusions contradict the construction. Thus the minimizers are interior and smooth. This also excludes an unnoticed better branch at a depth boundary.
+
+\paragraph{Point positions as shared coordinates}
+Write $Z=\prod_a Z_a$, $L_i(x_i,X)=\sum_a\ell_{ia}(x_i,X_a)$ and choose $Q_i$ so $L_i-Q_i$ is strongly concave in $x_i$ throughout the product. Then
+\begin{equation}
+   \slot_F(p)=\min_{X\in Z}\sum_i \beta_i(p_i,X),\qquad
+   \beta_i(p_i,X)=\max_{x_i}\{L_i(x_i,X)-Q_i(x_i)-p_i\cdot x_i\}.
+   \label{eq:latent}
+\end{equation}
+Indeed at the maximizing camera $x_*$ in \tagref{eq:tight} take its minimizing point tuple $X_*$. The camera gradient of the joint payoff there equals the profile gradient after subtracting the quadratic and slope. Concavity gives a maximum at $x_*$ for this frozen $X_*$. This saddle proves \tagref{eq:latent}.
+
+Shrink the balls and the slope box so all camera responses in $\beta_i$ stay interior. At the reference this holds by choice of the slope, and strong concavity gives smooth dependence. The sum in \tagref{eq:latent} has bounded second derivatives and an interior minimum in $X$. Gridding $Z$ at spacing proportional to $\sqrt\eps$ gives $O(\eps^{-3N/2})$ states. The same argument applies directly to \tagref{eq:ba}. One common state passed unchanged down a train realizes the sum of camera terms.
+
+\paragraph{Discretization of camera slopes.}
+For either smooth kernel $K(u,v)$ let $u$ collect $d$ scalar coordinates from any selection of camera blocks. Choose $A$ so $K(u,v)-A\norm u^2$ has Hessian in $u$ bounded above by $-2\mu I$ for some $\mu>0$. For a fixed $v$ put
+\[
+ b(p,v)=\max_{u'}\{K(u',v)-A\norm{u'}^2-p\cdot u'\}.
+\]
+At $(u,v)$ the exact supporting slope is $p_*=\nabla_u K-2Au$. Strong concavity gives
+\[
+  0\le A\norm u^2+p\cdot u+b(p,v)-K(u,v)
+       \le\max_{w\in\R^d}\{(p_*-p)\cdot w-\mu\norm w^2\}
+       =\frac{\norm{p-p_*}^2}{4\mu}.
+\]
+All slopes $p_*$ lie in a bounded box. A product grid with Euclidean covering radius $2\sqrt{\mu\eps}$ supplies $O(\eps^{-d/2})$ states. Taking $d=6t$ bounds the cut rank. This proof also works at the boundary of the selected $u$ box.
+
+\paragraph{Simultaneous bond bounds.}
+Keep one middle camera as $v$. Use the preceding grid for all others together. A left-to-right sequence of cores records a prefix of chosen slope values and adds each local quadratic and slope term. A right-to-left sequence does the same for suffixes. The center receives both slope lists and returns $b(p,v)$. There are at most $\lfloor k/2\rfloor$ cameras on either side of the middle site. Each camera has $O(\eps^{-3})$ slope choices. Thus the largest bond is $O(\eps^{-3\lfloor k/2\rfloor})$. The center can still require a large table. The construction addresses the state count alone.
+
+Combining with the point representation proves both upper bounds in Theorem~\ref{thm:main}. Its train lower bound will follow from the middle cut.
+
+\paragraph{Lower bounds from mixed minors.}
+Any nonzero mixed minor at an interior point gives a lower bound by the four-point test. The exact-fit rank gives the required exponent except in two cases where a nearby residual increases it. Proposition~\ref{prop:inverse} transfers the witnesses to the tight coefficients without any assumption that dualization commutes with point elimination globally.
+
+\paragraph{Mixed rank at exact fit.}
+In a camera's own coordinates write $J(q)=\D\pi(q)$ and $[q]_\times v=q\times v$. Choose tangent signs so a pose variation changes $q$ by $v+[q]_\times\omega$. At parallel reference rotations define
+\[
+ D_i(X)=J(q_i)\T J(q_i)[I_3\mid [q_i]_\times],\quad
+ Q_a=\sum_i J(q_{ia})\T J(q_{ia}),\quad
+ B_L=(D_i(X_a))_{a,\ i\in L}.
+\]
+Here $Q_a$ denotes a point Hessian, distinct from the supporting quadratic. At other rotations multiply the feature on the left by $U_i$ and conjugate each point-Hessian term appropriately. Since a single observation directly contains only its own camera,
+\begin{equation}
+             F_{LR}=-B_L\T\diag(Q_a^{-1})B_R .
+             \label{eq:cross}
+\end{equation}
+This follows by differentiating point stationarity. It is the mixed block of the exact reduced Hessian. At nonzero residuals the same formula holds with the actual point and mixed second derivatives.
+
+\begin{proposition}[Rank at the reference]\label{prop:ref}
+At generic exact fits the mixed rank simultaneously on every cut is
+\[
+                   \min\{6t,3N,2Nt\}.
+\]
+\end{proposition}
+\begin{proof}
+Each single-camera block row from a point has rank at most two. The remaining two bounds are the outer and inner matrix dimensions. For the converse choose the smaller side with $t$ cameras. On the opposite side place a copy of each of them. If $t=1$ use the available third camera to provide triangulation. For $t\ge2$ choose distinct nonparallel sight lines on the smaller side. The cross submatrix taking just the copies is a negative weighted Gram matrix, of rank $\rank B_L$. Extra views do not affect that rank because every $Q_a$ is positive definite.
+
+This construction is a witness for a particular cut. Coincident copies may be separated by perturbation. Each minor has rational entries with nonzero denominators on regular visible data. A nonzero minor for one cut gives a nonzero polynomial after clearing denominators. The product of the chosen nonzero polynomials for the finitely many cuts is nonzero. We can therefore enforce all cut conditions at once. It remains to prove the asserted ranks for $B_L$.
+
+\paragraph{Nonvanishing minors.}
+For $t=1$, three points $(0,0,1),(1,0,2),(0,1,3)$ at the origin camera give a stacked pose projection Jacobian of determinant $17/216$. Left multiplication by the three injective $J\T$ blocks preserves rank. Taking fewer point rows gives $2\min(N,3)$, with additional points preserving rank six.
+
+For $t=2,3$ take the first $t$ centers and the first $2t$ points of
+\begin{align*}
+ C&=((0,0,0),(1,0,1),(0,1,-1)),\\
+ X&=((1,1,2),(0,2,3),(-1,1,3),(1,-1,4),(0,0,5),(2,1,3)).
+\end{align*}
+All depths in these two matrices are nonzero modulo $101$. In the order displayed, with translation columns before rotation columns in each camera, Gaussian elimination gives
+\[
+              \det B_L\equiv
+             \begin{cases}
+                95 & (t=2),\\
+                90 & (t=3)
+             \end{cases}\pmod{101}.
+\]
+Both rational determinants are therefore nonzero.
+
+\paragraph{Block constructions for arbitrary camera counts}
+Every integer $t\ge2$ is a sum of twos and threes. Give each group its own base location with a distinct third coordinate. Add $\rho$ times its listed centers and points to that location. Within a group $q$ scales by $\rho$ and $J$ by $1/\rho$. Multiply all translation columns by $\rho$ and all rows by $\rho$. Each diagonal group is then exactly the original unscaled feature matrix. Cross-group entries tend to zero as $\rho\downarrow0$, since the differing third coordinates keep those projections away from a pole. The limiting block diagonal determinant is nonzero.
+
+Some auxiliary cross-group depths may be negative. This proves only that the cleared determinant polynomial is nonzero. It therefore cannot vanish on the open physical set where all points are in front of all cameras and triangulation is regular. Choose a witness in that set. For $N<2t$ retain any $N$ full point block rows of the invertible matrix, giving $3N$ independent rows. For $N>2t$ append points. This proves the proposition.
+\end{proof}
+
+\paragraph{Rank growth off the exact-fit locus.}
+Only $t=1$ with $N=1,2$ remains. In a local frame let $q=(X,Y,Z)$, $u=\pi(q)$, $r=u-y$, $g=\nabla_q(\norm r^2/2)$ and $H=\D_q g$. Direct differentiation gives
+\[
+ H=Z^{-2}\begin{pmatrix}
+      I_2&-u-r\\
+      -(u+r)\T&\norm u^2+2u\cdot r
+    \end{pmatrix},\qquad
+             \det H=-\norm r^2/Z^6 .
+\]
+Differentiating the world point gradient $U g$ in the chosen camera tangent directions gives the block
+\begin{equation}
+        U[H\mid H[q]_\times-[g]_\times].\label{eq:off}
+\end{equation}
+For one nonzero residual this block has rank three. For two points, stack the blocks omitting the invertible left rotation. At
+\[
+ q_1=(0,0,1),\quad q_2=(1,1,2),\qquad
+ r_1=(-s,0),\quad r_2=(s/2,-s/2),
+\]
+the determinant is $-s^2(s^3+10s^2-2s-1)/128$. For arbitrary $q_1,q_2$ near these values the constant and linear coefficients vanish because at $s=0$ each point block has rank at most two. The quadratic coefficient is generically nonzero by the witness. Thus allowing $q_i=q_i(0)+O(s)$ preserves that leading nonzero term for generic references.
+
+\paragraph{Residual variation at fixed measurements}
+Vary only the singleton camera and reoptimize the points. At the reference its residual derivative for each point is
+\[
+                (I_2-J_a Q_a^{-1}J_a\T)J_{c,a},
+\]
+where $J_a$ is the projection derivative in world point coordinates and $J_{c,a}$ the pose derivative. The other views triangulate generically, so $Q_a-J_a\T J_a\succ0$ and the parenthesized matrix is positive definite by a Schur complement. The stacked $J_{c,a}$ has row rank $2N$ for $N\le2$ by the single-camera minor. The submersion theorem realizes the stated residuals along a smooth curve. The other side has full row rank $3N$ at the reference by the feature construction for at least two cameras, and keeps it nearby. Equation~\tagref{eq:cross} now gives $3N$. Applying the lower bound on these nearby patches completes Theorem~\ref{thm:main}.\hfill$\square$
+
+The cut exponent is a statement about an entire fixed neighborhood, even as the approximation error tends to zero. In contrast, the motion of a single regular reconstruction depends on a quadratic form at one state. We now derive that form before introducing any restriction on the motions it can represent.

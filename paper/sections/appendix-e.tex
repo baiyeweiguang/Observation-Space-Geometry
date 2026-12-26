@@ -1,0 +1,77 @@
+\section{Higher Derivatives of Reduced Observation Models}\label{app:E}
+
+\subsection{Stationarity residual under approximate motion}\label{sec:feedback}
+Consider a continuously differentiable trial curve in one fixed chart, with all operators evaluated on that curve. Starting at $x_0$, integration of~\eqref{eq:central} gives
+\begin{equation}\label{eq:defect}
+ \nabla \loss(x(1))=\int_0^1 (A\dot x-b)\,\dd t .
+\end{equation}
+If the actual equation is $\widetilde A\dot x=b-\kappa g+\epsilon_{\rm lin}$, $\kappa\ge0$, then
+\[
+ \dot g+\kappa g=\epsilon,\qquad
+ \epsilon=\epsilon_{\rm lin}+(A-\widetilde A)\dot x .
+\]
+Differentiating $e^{\kappa t}g$ and integrating yields, for arbitrary initial defect,
+\begin{equation}\label{eq:feedback}
+ g(t)=e^{-\kappa t}g(0)+\int_0^t e^{-\kappa(t-r)}\epsilon(r)\,\dd r .
+\end{equation}
+For $\kappa>0$ and $\norm\epsilon\le\eta$ this bounds $\norm{g(t)}$ by $e^{-\kappa t}\norm{g(0)}+\eta(1-e^{-\kappa t})/\kappa$. Tightening the linear residual controls only the first contribution to $\epsilon$. Even an exact Gauss--Newton solve can leave a stress term.
+
+\subsection{Transport of the covariant defect}
+Under $x=\psi(q)$, $D=\D\psi$, the transformed gradient is $D\T g$. Its derivative contains $\dot D\T g$. Correspondingly, the coordinate Hessian is $D\T AD+\sum_i g_i\D^2\psi_i$. Dropping this last term off the stationary set would change~\eqref{eq:defect}. The induced metric $H$ gives a natural comparison across charts.
+
+\begin{proposition}[Covariant defect]\label{th:covar}
+Use the Levi-Civita connection of $H$ and let $\mathcal A=\nabla^2 E_t$ denote its covariant Hessian. For any smooth trial curve,
+\begin{align}
+ \mathcal A[u,w]&=\ip{Ju}{Jw}+\ip{P^\perp s}{\II(Ju,Jw)},\nonumber\\
+ \nabla_{\dot x}g&=\mathcal A\dot x-b .\label{eq:covar}
+\end{align}
+Here the covariant derivative includes the explicit time dependence of the covector. If $\mathcal A\dot x=b-\kappa g+\epsilon$, write $\mathcal P_{r,t}$ for cotangent parallel transport along the curve. Then
+\[
+ g(t)= e^{-\kappa t}\mathcal P_{0,t}g(0)+
+ \int_0^t e^{-\kappa(t-r)}\mathcal P_{r,t}\epsilon(r)\,\dd r .
+\]
+\end{proposition}
+\begin{proof}
+For coordinate vector fields the tangential part of $K[u,w]$ is $J\Gamma[u,w]$, where $\Gamma[u,w]=H^{-1}J\T K[u,w]$. This projected connection is torsion-free by symmetry of $K$, and differentiating $\ip{Ju}{Jw}$ verifies metric compatibility. Subtract $g\T\Gamma[u,w]$ from $A[u,w]$ to get the first line. The same subtraction on $\dot g$ gives the second. Fix $t$ and a vector $u$ at $x(t)$. Let $w(r)$ be its parallel continuation with $w(t)=u$. In coordinates $\dot w=-\Gamma[\dot x,w]$. By the product rule the two connection terms cancel, giving
+\[
+ \frac{\dd}{\dd r}
+ \left[e^{-\kappa(t-r)}g(r)^\top w(r)\right]
+ =e^{-\kappa(t-r)}\epsilon(r)^\top w(r).
+\]
+Integrate from $0$ to $t$. Pairing a covector at $r$ with $w(r)$ is exactly pairing its transport to $t$ with $u$. Since $u$ is arbitrary, this is the stated identity. Metric compatibility preserves the dual norm, giving the same bound with the norms at their respective base points.
+\end{proof}
+\subsection{Composition of mixed derivatives at a boundary}\label{app:jets}
+The joint value Hessian in~\eqref{eq:jointboundary} determines the first derivative of the boundary motion. The acceleration in~\eqref{eq:acc} requires a further contraction. At a realizable target this contraction can also be passed through successive eliminations.
+\paragraph{Second-order information at a boundary.}\label{sec:jets}
+Consider a region with variables $(t,\xi,\eta)$ for time, shared and private coordinates. Its residual map $\Phi$ vanishes at the initial point, which we center at zero. Set $R=\D\Phi(0)$, $K_\Phi=\D^2\Phi(0)$ and define
+\begin{align}
+ N&=R\T R,\qquad
+ \mathcal C(u;v,w)=\ip{Ru}{K_\Phi[v,w]},\nonumber\\
+ \mathcal T(u,v,w)&=\mathcal C(u;v,w)+\mathcal C(v;u,w)+\mathcal C(w;u,v).
+ \label{eq:message}
+\end{align}
+$\mathcal C$ is symmetric in its last two arguments. $\mathcal T$ is the third derivative of $\norm{\Phi}^2/2$ at zero. Initially $R=[-v,J]$ for the full residual. Mixed time derivatives that vanish at a leaf can become nonzero after elimination. Disjoint channels add their forms after substitution of the common boundary variables. This assumes that whitening is compatible with that partition.
+
+\begin{theorem}[Closure of the mixed form]\label{th:closure}
+Let $X,Y$ inject the retained and private coordinates, respectively, and assume $D=Y\T NY\succ0$. Define $L=X-YD^{-1}Y\T NX$. For any twice differentiable lift with derivative $L$ and second derivative $YW$, the corresponding forms are
+\begin{equation}\label{eq:lift}
+ N'=L\T NL,\qquad \mathcal C'(u;v,w)=\mathcal C(Lu;Lv,Lw).
+\end{equation}
+Eliminating private blocks in stages gives the same forms as eliminating their union, assuming all required pivots are positive, interfaces are linear, and a shared variable is retained until all its contributions are assembled.
+\end{theorem}
+\begin{proof}
+For each retained direction $u$, minimizing $\norm{R(Xu+Yq)}^2$ over $q$ gives $Lu$ and $Y\T NL=0$. The lifted second derivative of $\Phi$ is $K_\Phi[Lv,Lw]+RYW[v,w]$. The extra term pairs with $RLu$ to give zero. Successive partial minimizations of the same strictly convex private quadratic give its unique joint minimizer. The linear lifts therefore compose, and the three substitutions in~\eqref{eq:lift} compose as well. A nonlinear interface $\psi$ of derivative $E$ would add $N(Eu,\D^2\psi[v,w])$ to the pulled-back mixed form.
+\end{proof}
+For recovery, the private accelerations satisfy two distinct equations with the same pivot,
+\[
+ D W_{\eg}[v,w]=-\mathcal C(Y\,\cdot\,;Lv,Lw),\qquad
+ D W_*[v,w]=-\mathcal T(Y\,\cdot\,,Lv,Lw).
+\]
+The first follows by projecting the ambient second derivative orthogonally to $\im(RY)$ and polarizing. The second follows by differentiating the private stationarity equation twice. If the full second derivatives of two lifts are $B_1,B_2$, their composite has second derivative $L_1B_2+B_1[L_2,L_2]$ by the chain rule. Eliminating all state coordinates while retaining time recovers~\eqref{eq:acc}.
+
+\paragraph{Hessian correction at nonzero residual.}
+At a private stationary point with true Hessian $A$ and $Y\T AY\succ0$, a retained lift $L$ computed from $N$ can miss a term. In the basis $[L,Y]$ the true profile Hessian is
+\begin{equation}\label{eq:profile}
+ L\T A L-(Y\T A L)\T (Y\T A Y)^{-1}(Y\T A L).
+\end{equation}
+Indeed the derivative of the true lift is $L-Y(Y\T A Y)^{-1}Y\T A L$, and the term involving its private second derivative vanishes by stationarity. Expanding the pullback gives~\eqref{eq:profile}.

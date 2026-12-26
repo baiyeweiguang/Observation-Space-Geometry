@@ -1,0 +1,73 @@
+\section{Loss Reduction across Projection Branches}\label{sec:jumps}\label{ch:5}
+
+\subsection{Monotonicity of global selections}
+
+For this section $\M$ may be any nonempty subset of Euclidean observation space. A selection $z(t)$ is a choice of a global minimizer at each $t$ in
+\[
+ \Pi_\M(y(t))=\{z\in\M:\norm{z-y(t)}=\dist(y(t),\M)\}.
+\]
+No continuity of the choice is assumed. With $y(t)=y_0+tv$ put $u(t)=z(t)-y_0$ and write
+\[
+ \ell_t(u)=\tfrac12\norm{u-tv}^2,\qquad
+ p(t)=\ip{v}{u(t)},\qquad \mathcal L(t)=\ell_1(u(t)).
+\]
+
+Subtracting the common quadratic in time from the value gives
+\[
+ a(t)=\inf_{u\in \M-y_0}\{\tfrac12\norm u^2-t\ip vu\}.
+\]
+This is concave as the infimum of affine functions. For any optimizer the defining affine function touches $a$ from above with slope $-p(t)$. If $a$ has two supporting slopes at different times, the earlier is at least the later, by adding the two supporting inequalities. Thus $p$ is nondecreasing even for an arbitrary choice at a tie. To translate this order into a quantitative statement about the endpoint we use both inequalities before adding them.
+
+\subsection{Stieltjes representation of loss reduction}
+
+For a nondecreasing $p$ and a continuous weight $\varphi$, the Riemann--Stieltjes integral is the limit of sums $\sum_j\varphi(\xi_j)[p(t_j)-p(t_{j-1})]$, with $\xi_j\in[t_{j-1},t_j]$, as the maximum interval length tends to zero. A jump in $p$ contributes its size multiplied by the weight at the jump. This is the appropriate integral for projection onto a union of branches.
+\begin{theorem}[Loss across arbitrary selections]\label{th:global}
+Suppose $\Pi_\M(y(t))$ is nonempty for every $t\in[0,1]$. Choose any member $z(t)$ at each time. Then $p$ is nondecreasing, $\mathcal L$ is nonincreasing and for $0\le a<b\le1$,
+\begin{equation}\label{eq:two}
+ (1-b)[p(b)-p(a)]\le \mathcal L(a)-\mathcal L(b)
+ \le(1-a)[p(b)-p(a)] .
+\end{equation}
+In the Riemann--Stieltjes sense,
+\begin{equation}\label{eq:stieltjes}
+ \boxed{\mathcal L(a)-\mathcal L(b)=\int_a^b(1-t)\,\dd p(t).}
+\end{equation}
+No continuous lift or smooth image set is required.
+\end{theorem}
+\begin{proof}
+Expand $\ell_t(u)=\ell_1(u)+(1-t)\ip vu+(t^2-1)\norm v^2/2$.
+Compare $u(a)$ and $u(b)$ first at target $a$, then at target $b$. These two comparisons give the upper and lower inequalities in~\eqref{eq:two}. Their consistency forces $(b-a)[p(b)-p(a)]\ge0$. Summing the inequalities over any partition telescopes the loss difference. The two bounding sums differ by at most the mesh times $p(b)-p(a)$, which tends to zero. This proves existence and the value of the integral, including when the selection at a tie is arbitrary.
+\end{proof}
+
+On a regular positive arc, $\dot p=\ip{v}{J\dot x_*}=b\T A^{-1}b$. Consequently the smooth law in~\eqref{eq:rate} is the density of~\eqref{eq:stieltjes} on that arc. At an interior switch $\tau$, taking one-sided limits in~\eqref{eq:two} gives
+\[
+ \mathcal L(\tau-)-\mathcal L(\tau+)
+    =(1-\tau)\big[p(\tau+)-p(\tau-)\big].
+\]
+The value at a tie can change how the drop is split at $\tau$, but cannot change the total across it. For finitely many switches separating smooth arcs and continuous endpoint selections, summation gives the sum of the arc integrals plus these jump terms. For a general set the Stieltjes identity also covers singular continuous variation.
+
+\subsection{Singularities of projection}
+
+Three different events can end the identification of the stationary motion with a global projection. The first is loss of attainment. A closest point of $\overline\M$ always exists in finite dimensions, by restricting to a sufficiently large closed ball. If none of the closest points has a lift in $\M$, the Stieltjes identity for the closure still applies to its selected images. No velocity in the positive-depth scene chart need produce them.
+
+The second event occurs within a regular sheet. Let $p$ be a smooth image point and let $\nu$ be a unit normal. For a target $p+\lambda\nu$ with $\lambda\ge0$, the second derivative of the half squared distance in a unit tangent direction $u$ is
+\[
+ 1-\lambda\ip{\nu}{\II(u,u)} .
+\]
+This follows by differentiating along a curve on the sheet. The first zero of this expression over unit tangent directions marks loss of strict positivity of the Hessian, even if the observation differential stays injective. Equivalently $I+\W_s$ in~\eqref{eq:intrinsic} ceases to be invertible.
+
+Finally a distant branch can intervene earlier. The global test~\eqref{eq:chord} places the upper bound
+\[
+ \lambda\le\inf_{q\in\M:\ \ip{\nu}{q-p}>0}
+    \frac{\norm{q-p}^2}{2\ip{\nu}{q-p}}
+\]
+on the interval for which $p$ remains globally optimal. 
+To recover the local condition from short chords, take a twice differentiable curve $q(h)$ on this sheet with $q(0)=p$ and $q'(0)=u$ of unit norm. Normality gives
+\[
+ \norm{q(h)-p}^2=h^2+o(h^2),\qquad
+ 2\ip{\nu}{q(h)-p}=h^2\ip{\nu}{\II(u,u)}+o(h^2).
+\]
+If $\ip{\nu}{\II(u,u)}>0$, the limiting chord bound is its reciprocal. For a nonpositive contraction there is no finite upper restriction in that direction to second order. A positive contraction on another sheet or a chord of finite length can give a smaller upper bound.
+
+This distinction has a precise effect on the observable loss. At a tie between two minimizing images $z_-$ and $z_+$ at target time $\tau$, expanding their squared distances to $y(\tau)$ cancels the common minimum. Their final-target losses differ by $(1-\tau)\ip{v}{z_+-z_-}$, in the order of the incoming loss minus the outgoing loss. If $v$ is orthogonal to the jump, the selected image can change while both $p(t)$ and the final-target loss are continuous across that switch. The scalar $p$ therefore records exactly the part of a change of reconstruction that affects the endpoint loss.
+
+The same issue arises when only part of a scene is optimized. The response on one branch is local, whereas the value available to another region depends on all admissible private reconstructions.

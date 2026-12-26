@@ -1,0 +1,116 @@
+\section{Schur Reduction of Projection Dynamics}\label{sec:ops}\label{ch:8}
+
+The preceding rank law concerns approximation over a fixed product of camera neighborhoods. Along a regular minimizing branch we can ask a more local question. For a prescribed change in the observations, which derivatives of each region determine the resulting velocity and the decrease of the final loss?
+
+The answer involves the time coordinate as well as the boundary coordinates. Eliminating a private variable from the Hessian in these joint coordinates produces three terms. They are the stiffness of the boundary, the forcing due to the moving target and the energy released while the boundary is held fixed. Classical variable projection eliminates a linear least-squares block \cite{golub}. Partial minimization also applies to nonlinear nuisance variables on a smooth minimizing branch \cite{nuisance}. Here the retained time coordinate measures the portion of the response already accounted for by elimination.
+
+\subsection{Joint Hessian of a moving boundary cost}\label{sec:boundarymotion}
+
+We return to the half squared loss of Section~\ref{sec:path}. This normalization divides the conditional costs of Section~\ref{sec:boundary} by two without changing their minimizing sets. For the local calculation we require a private stationary branch with $G=E_{\eta\eta}\succ0$ at the point under consideration.
+For a region $A$, write its loss as $E(\xi,\eta,t)$ with shared variables $\xi$, private variables $\eta$ and a moving target. Suppose a stationary private branch $\eta(\xi,t)$ has positive private Hessian $G$. Define
+\[
+ m(\xi,t)=E(\xi,\eta(\xi,t),t),\quad
+ C=E_{\xi\xi},\quad B=E_{\xi\eta},\quad
+ b_c=-E_{\xi t},\quad b_p=-E_{\eta t}.
+\]
+The branch computes the actual boundary value locally if it remains globally minimizing in the private problem there. When that property fails the same calculation applies to its local value. To differentiate, use $E_\eta=0$ before taking a second derivative. One obtains
+\[
+ \begin{array}{ll}
+ \eta_\xi=-G^{-1}B\T,&\eta_t=G^{-1}b_p,\\
+ m_\xi=E_\xi,&m_t=E_t .
+ \end{array}
+\]
+Here subscripts denote partial derivatives, including $E_t$ for the time derivative in this display. A second differentiation gives the entire form
+\begin{equation}\label{eq:jointboundary}
+ \D^2m =
+ \begin{bmatrix}
+  C-BG^{-1}B\T & -b_c+BG^{-1}b_p\\
+  -b_c\T+b_p\T G^{-1}B\T & E_{tt}-b_p\T G^{-1}b_p
+ \end{bmatrix}.
+\end{equation}
+In particular $S=m_{\xi\xi}$, $h=-m_{\xi t}$ and $c_0=E_{tt}-m_{tt}$. The mixed derivative determines which velocities of the boundary a change of data excites. Even complete knowledge of the spatial Hessian and the mixed derivative leaves the last scalar undetermined.
+
+At a positive stationary point of the full problem put
+\begin{equation}\label{eq:dyn-schur}
+ A=\begin{bmatrix}C&B\\B\T&G\end{bmatrix},\quad b=\binom{b_c}{b_p},\quad
+ S=C-BG^{-1}B\T,\quad h=b_c-BG^{-1}b_p .
+\end{equation}
+For $M\succ0$ write $\norm w_M^2=w\T Mw$. Define the score $\Q_{A,b}(w)=2b\T w-w\T Aw$. Its maximum is the velocity energy $b\T A^{-1}b$. Put $p_0=G^{-1}b_p$, $D_p=-G^{-1}B\T$ and $p(c)=p_0+D_p c$.
+
+We call $S$ the reduced Hessian, $h$ the reduced forcing and $c_0=b_p\T G^{-1}b_p$ the private energy. For a prescribed shared displacement $c$, the minimum of the homogeneous quadratic form of $A$ over private displacements is $c\T Sc$. Indeed the private displacement at this minimum is $-G^{-1}B\T c$. Thus $S\succ0$. Differentiating the remaining stationarity condition $m_\xi=0$ now gives $S\dot\xi=h$.
+For the straight target $E_{tt}=\norm v^2$. Eliminating the shared variables as well gives the value $e(t)=E(x_*(t),t)$ on the stationary graph. The lower right entry of the second Schur complement gives
+\begin{equation}\label{eq:valuecurvature}
+ e''(t)=\norm v^2-c_0-h\T S^{-1}h,\qquad
+ -\dot\loss=(1-t)(\norm v^2-e''(t)).
+\end{equation}
+This is precisely~\eqref{eq:evcurv} in two stages. The time entry of the first Schur complement records what the private motion has already contributed before a single shared coordinate moves.
+
+\subsection{Energy decomposition under private elimination}
+
+The full velocity solves $Ad=b$. Eliminating its private component gives $d_c=S^{-1}h$ and $d_p=G^{-1}(b_p-B\T d_c)$. Contract the equations against $d$ to obtain
+\[
+ b\T A^{-1}b=b_p\T G^{-1}b_p+h\T S^{-1}h .
+\]
+Combined with~\eqref{eq:rate}, this proves the second equality in~\eqref{eq:overview}. The private term can be lost if a reduced linear system is retained without the change in the time curvature of the minimized value.
+Take regions with a common separator, disjoint private variables and disjoint measurement rows. Restrict the boundary to an open set where the chosen private branches are regular. After pulling the separator coordinates back to a common chart the values add. By~\eqref{eq:jointboundary} this gives
+\[
+ S=\sum_i S_i,\quad h=\sum_i h_i,\quad c_0=\sum_i c_{0i},\quad
+ c_{0i}=\norm{v_i}^2-m_{i,tt}.
+\]
+A change of shared coordinates can contribute an extra second derivative times $m_{i,\xi}$ for an individual region. When the sum is stationary these terms cancel, including at a separator on which no individual gradient vanishes. The point is important for an internal camera acted on by tracks from both sides.
+
+Suppose each $S_i$ is itself positive definite. Set $d_i=S_i^{-1}h_i$ and $d=S^{-1}h$. Then
+\begin{equation}\label{eq:disagreement}
+ \sum_i h_i\T S_i^{-1}h_i-h\T S^{-1}h
+ =\sum_i\norm{d_i-d}_{S_i}^2 .
+\end{equation}
+Expand the right side and use $\sum_i S_id_i=Sd$. Equality of the joint and separate energies requires all the proposed motions to coincide. The right side gives the cost of enforcing a single shared velocity, even when all private eliminations are exact.
+At $s=0$ write $J=[J_c,J_p]$ and $\Pi_p=J_p(J_p\T J_p)^{-1}J_p\T$. Then
+\[
+ S=J_c\T(I-\Pi_p)J_c,\qquad h=J_c\T(I-\Pi_p)v,\qquad
+ b_p\T G^{-1}b_p=\norm{\Pi_p v}^2.
+\]
+Substitution proves these formulas. The projected residual gives the same Gram because $I-\Pi_p$ is symmetric and idempotent. For a full stressed SPD Hessian the analogous projection is in the energy metric of a square root of $A$. It need not equal a projection using the raw observation Jacobian.
+
+One may compute the action of the reduced matrix without materializing the observation projector. In the case of independent landmarks $G$ is block diagonal. Each matrix product uses the couplings of a single track and a solve in the private coordinates of that track. If $A$ is the full Hessian at a nonzero residual, the same block argument applies with the actual second derivatives.
+
+\subsection{Invariance under moving anchors}\label{sec:rel}
+
+The energy decomposition must also account for a change in how a private variable is attached to a shared one. A point anchored to a moving camera is the relevant case in reconstruction.
+A relative chart separates common rigid motion from changes in local relations. Choose a rooted tree of cameras and anchor each scene point to one observing camera $a$. Write $R_i$ for world-to-camera rotation and $C_i$ for center. The relative pose on an edge $p\to i$ is $(R_iR_p\T,R_p(C_i-C_p))$. For a point $X$ put $r=R_a(X-C_a)$ and use the triple $(r_1/r_3,r_2/r_3,1/r_3)$. Given the root pose, recover all poses by tree traversal and then each point by inverting this triple. Depth poles and any remaining scale freedom are excluded. The root fixes a rigid gauge, and a monocular scale needs its own regular normalization.
+
+Differentiate after both charts are restricted to corresponding free coordinates. The differential from relative increments $(q,u)$ to world increments $(c,p)$ has the form
+\begin{equation}\label{eq:chart}
+ \binom{c}{p}=\mathsf R\binom q u,\qquad
+ \mathsf R=\begin{bmatrix}T&0\\ U&V\end{bmatrix}.
+\end{equation}
+Here $T$ accumulates pose increments, $U$ moves the point anchors, and $V$ decodes private coordinates with fixed cameras. Smooth invertibility of the two stages gives invertible $T,V$. Here $R_i=U_i\T$ in the notation of~\eqref{eq:model}. We assume that gauge fixing respects this block structure. A common rigid motion fixes every relative quantity above, while a common scale changes depths and baselines together.
+
+For clarity, off stationarity the covariant Hessian in a regular chart is the bilinear form $A[u,w]-g\T H^{-1}J\T\D^2 f[u,w]$. The subtracted term removes the tangential acceleration induced by the choice of coordinates. At stationarity it vanishes.
+\begin{proposition}[Transport of path energy]\label{th:transport}
+For any regular, time-independent chart change of differential $\mathsf R$ at a stationary pair, $A_r=\mathsf R\T A\mathsf R$ and $b_r=\mathsf R\T b$. Thus $\mathsf R A_r^{-1}b_r=A^{-1}b$, and $b_r\T A_r^{-1}b_r=b\T A^{-1}b$. The same formula applies to a pulled-back quadratic model and to the covariant Hessian off stationarity.
+\end{proposition}
+\begin{proof}
+The extra chain-rule term in the coordinate Hessian is proportional to $g$ and vanishes at stationarity. The quadratic and covariant forms transform by congruence by definition. Multiplication by $\mathsf R^{-1}$ and $\mathsf R\invT$ proves both identities. Any damping term must be pulled back with the entire model.
+\end{proof}
+\begin{theorem}[Elimination commutes with moving anchors]\label{th:schur}
+Under~\eqref{eq:chart} the reduced relative system is $S_r=T\T ST$, $h_r=T\T h$, and the private optimum is $u(q)=V^{-1}[p_0+(D_p T-U)q]$. For every $(q,u)$,
+\begin{align}
+ \Q_{A,b}(\mathsf R(q,u))&=b_p\T G^{-1}b_p+\Q_{S_r,h_r}(q)
+                      -\norm{V(u-u(q))}_G^2 ,\label{eq:private}\\
+ b\T A^{-1}b&=b_p\T G^{-1}b_p+h_r\T S_r^{-1}h_r .\label{eq:energy}
+\end{align}
+\end{theorem}
+\begin{proof}
+Complete the square in $p$ using $Gp(c)=b_p-B\T c$. The score becomes $b_p\T p_0+2h\T c-c\T Sc-\norm{p-p(c)}_G^2$. Positivity of $G$ follows by restriction and positivity of $S$ by evaluating the homogeneous quadratic on $(c,D_p c)$. At fixed $q$, $p=Uq+Vu$ ranges over the entire private space. Substitution proves~\eqref{eq:private} and uniqueness of $u(q)$. Maximization over $q$ proves~\eqref{eq:energy}.
+\end{proof}
+The anchor term $U$ disappears from the reduced system and survives in reconstruction. The private constant in~\eqref{eq:energy} disappears from rankings of camera directions and survives in the loss rate. For a point-only target with $h=0$ it accounts for the entire rate divided by $1-t$.
+
+For a product in the new coordinates one applies $T$, computes the old Schur product, and then applies $T\T$. On a tree these two transformations accumulate along the tree in opposite orders. Explicitly forming $T\T ST$ can destroy sparsity even when both traversals cost linear work.
+For a symmetric positive definite (SPD) inverse approximation $M$ on the shared space, put $M_r=T^{-1}MT\invT$. Then $TM_r S_r=MST$ and $(T\T e)\T M_r(T\T e)=e\T M e$. A residual transforms by $T\T$ and a preconditioned direction by $T^{-1}$. The pairings $e\T Me$ and $p\T Sp$ that define the step length and recurrence of preconditioned conjugate gradients (PCG) are unchanged. Induction gives identical mapped iterates in exact arithmetic for corresponding starts and transported stopping tests. A fresh block truncation, diagonal damping or Euclidean stopping rule can break this equivalence.
+
+For an entire family of target velocities $v=V_0\alpha$ one needs a matrix of energies. Write $B_0=J\T V_0$ with blocks $B_c,B_p$ and put $\widehat B=B_c-BG^{-1}B_p$. Polarizing the identity for $b\T A^{-1}b$ gives
+\[
+ B_0\T A^{-1}B_0=B_p\T G^{-1}B_p+\widehat B\T S^{-1}\widehat B .
+\]
+The first term is a sum of local contributions. Computing the second term exactly can couple all retained groups. Its approximation is the subject of the next two sections.

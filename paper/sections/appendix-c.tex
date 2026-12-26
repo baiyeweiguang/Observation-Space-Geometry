@@ -1,0 +1,157 @@
+\section{Representation Bounds for Multiview Costs}\label{app:C}
+\subsection{Triangulation on a common depth slice}\label{sec:many}
+In two views one can use the two depths of a point as parameters. With more observations each additional depth must be compatible with the same point. This restricts the domain on which the low rotation orders of Section~\ref{sec:rays} persist.
+
+For $k\ge3$ views set $n_i=U_i e_3$. Prescribe $z_i>0$ and define
+\[
+ P_i=U_i\bb(y_i),\quad p_i=C_i+z_iP_i,\qquad
+ w_i=z_i^{-2},\quad W=\sum_i w_i,\qquad b_i=z_i+n_i\cdot C_i .
+\]
+Write $N$ for the matrix with rows $n_i\T$. Realizing all depths requires $NX=b$. Let $r=\rank N\in\{1,2,3\}$, choose $r$ independent rows indexed by $I$, and set
+\[
+ A=N_{I,:},\quad h=b_I,\quad G=AA\T,\quad D=\det G>0,\qquad
+ \Pi=I_3-A\T G^{-1}A .
+\]
+The compatibility test is $\rank[N\ b]=r$. Equivalently append each remaining row $(n_j\T,b_j)$ to $[A\ h]$ and require every maximal $(r+1)$-minor to vanish. These tests use at most four cameras. They are linear in each camera's rotation entries separately, and affine in all centers together.
+
+\begin{theorem}[Conditional minimum at prescribed depths]\label{thm:depth}
+If the test fails the depth slice is empty. Otherwise its unique minimizing point is
+\begin{equation}\label{eq:point}
+ \bar p=W^{-1}\sum_i w_i p_i,\qquad
+ X_*=\bar p+A\T G^{-1}(h-A\bar p).
+\end{equation}
+For $d_i=h-Ap_i$ and $L=D I_3-A\T\adj(G)A$, its cost $f_z$ satisfies
+\begin{align}
+ D f_z
+  =\sum_i w_i d_i\T\adj(G)d_i
+      +\frac1W\sum_{i<j} w_i w_j(p_i-p_j)\T L(p_i-p_j). \label{eq:fixed}
+\end{align}
+At fixed depths the numerator and denominator have rotation order at most two in each camera. The numerator has joint center degree at most two. Each displayed nonzero summand admits a polynomial representation involving at most four cameras. Once depths and cameras are given, the value and compatibility checks together take $O(k)$ arithmetic operations.
+\end{theorem}
+\begin{proof}
+On $NX=b$ the third component of $U_i\T(X-C_i)-z_i\bb(y_i)$ is zero. Thus the exact pixel objective there is $\sum_i w_i\norm{X-p_i}^2$. Completion of the square reduces minimization to orthogonal projection of $\bar p$ onto $AX=h$. This proves \eqref{eq:point}. The normal part of $X_*-p_i$ is $A\T G^{-1}d_i$ and its tangential part is $\Pi(\bar p-p_i)$. The weighted variance identity on the tangent space gives \eqref{eq:fixed} since $L=D\Pi$. Direct evaluation at $X_*$ avoids forming the double sum. A single pass suffices to select independent rows in fixed dimension, and another checks all equations.
+
+We verify the degree claim in each rank. A polynomial of degree at most two in the entries of a proper rotation restricts to orders $0,1,2$ by the tensor decomposition into scalar, skew, and symmetric traceless parts. In particular each rotation can be expanded in the same 35 real features used in the two-view treatment of Proposition~\ref{prop:harm}.
+
+\emph{Rank one.} For pivot axis $n$ the normal term is a scalar square. At the pivot its discrepancy is zero. The pair term is $\norm{n\times(p_i-p_j)}^2$. Whenever $n$ belongs to camera $i$, replace $n\times P_i$ by $U_i(e_3\times\bb(y_i))$ before squaring. The analogous replacement works for $j$.
+
+\emph{Rank two.} Relabel the pivots 1 and 2. Write $a=n_1\cdot n_2$ and $\ell=n_1\times n_2$. Then $D=1-a^2$ and $L=\ell\ell\T$. A normal term before weighting equals $d_{i1}^2+d_{i2}^2-2a\,d_{i1}d_{i2}$. For a pivot, its own discrepancy is zero, leaving a single square. For a nonpivot, each pivot appears at most twice and $P_i$ appears at most twice. The tangential term is $(\ell\cdot(p_i-p_j))^2$. If a ray and an axis come from the same camera, cyclically reorder the triple product and use the cross-product reduction above. Each factor then has degree at most one per camera.
+
+\emph{Rank three.} Relabel the pivots 1, 2, 3. Put
+\[
+ a_1=n_2\times n_3,\quad a_2=n_3\times n_1,\quad a_3=n_1\times n_2,\quad
+ \Delta=n_1\cdot a_1,\quad D=\Delta^2 .
+\]
+There is no tangential term. The Cramer vector
+\[
+ V_i=\Delta(X_*-C_i)=\sum_{j=1}^3 a_j\{z_j+n_j\cdot(C_j-C_i)\}
+\]
+is multilinear in the three pivot rotations. Each unweighted squared numerator is
+\[
+ \norm{V_i}^2-2z_i\Delta\,P_i\cdot V_i+
+                  z_i^2\Delta^2\norm{\bb(y_i)}^2 .
+\]
+Only the middle term needs care. For a nonpivot the result is immediate. For pivot $i=1$, the $a_1$ multiplier in $V_1$ is $z_1$, and $P_1\cdot a_2=n_3\cdot(n_1\times P_1)$, $P_1\cdot a_3=n_2\cdot(P_1\times n_1)$. Hence $P_1\cdot V_1$ is multilinear after the same reduction. Cyclic permutation treats the other two pivots. In all cases the center dependence before squaring is affine. A normal term uses $r+1$ cameras at most, and a nonzero tangential term uses at most $r+2\le4$.
+\end{proof}
+
+For three independent axes each positive depth triple gives one point. With further cameras the triple determines the remaining depths, including their signs. Hence the full profile is
+\[
+                  m(s)=\inf_{z>0:\,\rank[N\ b]=r} f_z(s).
+\]
+The bound on rotation order concerns the functions inside this infimum. In particular the domain of the infimum depends on the camera state $s$.
+
+\paragraph{Affine supports of the depth profile.}
+On a compact set of poses with $C_1=0$, $U_1=I$ and $\sum_i\norm{C_i}^2=1$, assume separated centers and a common strictly visible point at every pose. Choose a camera nearest to the trial point, write the trial as $C_a+zU_a\bb(u)$ and use $t=1/(1+z)$. Other rays are positive rescalings of
+\[
+ q_i=U_i\T\{t(C_a-C_i)+(1-t)U_a\bb(u)\}.
+\]
+A finite loss bound bounds $u$ and all projected components. Along near-optimal sequences the other rescaled depths stay away from zero. Indeed, a vanishing depth with bounded pixel forces the entire rescaled vector to vanish. At $t=0$ its norm is at least one. At $t>0$ nearest-camera choice and center separation preclude collapse onto the other center. This also treats limits at infinity.
+
+By compactness, the common visible trials give a uniform cost bound on a finite open cover. The preceding depth estimate gives a uniform positive radius and derivative bounds in the anchored variables. Taylor expansion of the fixed trial now gives an affine upper support plus $H\|s'-s\|^2$ for nearby poses. A common upper bound outside the local neighborhood permits increasing $H$ to cover the compact set. The squared norm of the normalized pose vector is constant, so the quadratic term becomes affine in the ambient pose entries. The linear coefficients and offsets are bounded. Taking their closure gives a compact family whose infimum agrees with the profile, since the supporting trials approach its value at each pose. Thus
+\[
+ m(C,U)=\min_{(b,a,B')\in\mathcal C}
+ \left(b+\sum_{i=2}^k a_i\T C_i+\sum_{i=2}^k\langle B'_i,U_i\rangle_F\right).
+\]
+After fixing the first pose, the ambient coefficient count is $12k-11$. This counts the entries in one support. The set $\mathcal C$ can have infinitely many members.
+\subsection{Lower bounds at interior minimizers}\label{sec:limits}
+The number of coefficients in one support does not bound the size of a family of supports. Section~\ref{sec:capacity} showed this by letting depths tend to a boundary. We first remove that feature of the construction. In this section $m_y$ denotes the mean cost per view of a track, capped at $M$. The profile of a collection of tracks is their mean.
+\paragraph{Independent responses at strictly positive depths.}
+\begin{theorem}[Regular three-view obstruction]\label{thm:rank}
+Fix any $k\ge3$, any $P\ge1$, and any $M>0$. For $P$ tracks seen by all $k$ cameras there is a family of noiseless observations consistent with a common reference pose and a one-dimensional camera motion with the following property. The vector of mean costs at $P$ fixed test poses ranges over a set containing an open subset of $\R^P$. Every optimum in this construction is attained at a unique point per track with positive depths uniformly bounded away from zero and infinity. The ceiling does not bind. Two dimension bounds follow.
+\begin{enumerate}
+\item An exact continuous encoder with arbitrary decoder needs at least $P$ real coordinates.
+\item A fixed semialgebraic decoder with arbitrary encoder also needs at least $P$ real parameters. A finite choice of decoder templates does not affect this conclusion.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Put $p=k-1$. The first $p$ cameras have centers $(s_i,0,0)$ with distinct $s_i$, $\sum_i s_i=0$, and $A=\sum_i s_i^2>0$. The last camera has center $(0,0,t)$ with $t\in[1/8,1/4]$. All rotations are identity. The reference pose is $t_0=1/8$. For a track choose $1<a<2$ and $b>0$. The reference world point $(0,b/a,1/a)$ produces the exact pixels
+\[
+       (-s_i a,b)\quad(i\le p),\qquad (0,b/(1-t_0a))\quad(i=k).
+\]
+This geometry has a fixed transverse baseline, and the centers are noncollinear throughout. Write a candidate as $(u/r,v/r,1/r)$ with $0<r<1/t$ and put $d=1-tr$. The sum of horizontal squared residuals is
+$A(r-a)^2+(p+d^{-2})u^2$. Its minimum occurs at $u=0$. With $c=b/(1-t_0a)$ the vertical part has the exact completion
+\[
+ p(v-b)^2+(v/d-c)^2
+ =\frac{p(b-dc)^2}{1+pd^2}
+  +(p+d^{-2})\left(v-\frac{pd^2 b+dc}{1+pd^2}\right)^2.
+\]
+Writing $\lambda=b^2$, the track sum is therefore
+\begin{align}
+ k\,m_y(t)&=\inf_{0<r<1/t}\big\{A(r-a)^2+\lambda H_a(t,r)\big\},\label{eq:axial}\\
+ H_a(t,r)&=\frac{p(tr-t_0a)^2}{(1-t_0a)^2\{1+p(1-tr)^2\}}.\notag
+\end{align}
+For $\lambda\ge0$ sufficiently small, a trial at $r=a$ excludes every $|r-a|\ge1/4$ by comparison with $A/16$. On the remaining compact interval the second $r$ derivative of $H_a$ is bounded, hence the reduced cost is strictly convex there. Its minimizer is interior, uniformly in $t$. In particular $3/4<r<9/4$ and $1-tr>7/16$. By decreasing the parameters further we keep all costs below $M$.
+
+The implicit function theorem gives a smooth stationary branch in $\lambda$ near zero. This branch supplies a smooth extension of the physical minimum from the right, which suffices at zero. Differentiating the minimum, its $r$ derivative vanishes. The resulting response is
+\begin{equation}\label{eq:kernel}
+ \left.\frac{\partial(km_y)}{\partial\lambda}\right|_{0^+}
+  =\frac{pa^2}{(1-t_0a)^2}\frac{(t-t_0)^2}{D_a(t)},
+ \qquad D_a(t)=1+p(1-at)^2.
+\end{equation}
+
+Choose $P$ distinct $a_j$. The $P$ responses are linearly independent on every open subinterval away from $t_0$. Divide a relation by $(t-t_0)^2$ and absorb the nonzero scalar factors. Clearing the denominators gives a polynomial vanishing on an interval, hence identically. Evaluate it at
+\[
+                       z_i=(1+\mathrm i/\sqrt p)/a_i .
+\]
+Only $D_{a_i}$ vanishes there, since all other pairs of roots have different real parts. The surviving term is a nonzero multiple of the $i$th coefficient. Each coefficient must vanish.
+
+Consequently the evaluation vectors span $\R^P$, since any proper span has a nonzero annihilator. Choose $P$ evaluations forming a basis. The derivative of the mean response vector in the $P$ parameters $\lambda_j$ is invertible at zero up to the common positive scalar $1/(kP)$. By continuity it remains invertible at some strictly positive parameter vector. The inverse function theorem gives an open patch on which the observations encode $P$ independent answers.
+
+A continuous exact encoder on this patch must be injective. Padding a smaller output space by zeros contradicts invariance of domain. A semialgebraic decoder evaluated at the same $P$ fixed test poses has image dimension at most the dimension of its parameter domain \cite{basu}. A finite union of images of dimension less than $P$ cannot contain the patch. This second argument requires no continuity of the encoding rule.
+\end{proof}
+
+\begin{corollary}[No fixed size semidefinite lift]\label{cor:sdp}
+Suppose a coefficient set in a fixed ambient space $\R^d$ is encoded as the affine image of an affine slice of $\mathbb S_+^r$, possibly followed by closure. Put $h=r(r+1)/2$. Even if only physical lower support values must be correct, universality for the preceding family requires
+\[
+                    P\ \le\ (h+d)(h+1).
+\]
+In particular $r=\Omega_k(P^{1/4})$ for fixed $k$ and $d=d(k)$.
+\end{corollary}
+\begin{proof}
+At most $h$ independent equalities specify a nonempty affine slice. Their coefficients and the affine image require at most $(h+d)(h+1)$ scalar parameters. Lower support values, whenever finite, have semialgebraic graphs by real quantifier elimination \cite{basu}. A real infimum must bound all feasible costs from below and be approached within every positive tolerance. Taking a closure leaves the infimum unchanged. Apply \thm{thm:rank}.
+\end{proof}
+
+\lead{Uniform separation at positive error}
+For normalized per-track weights $w_j$ and a compact pose box, replace each measurement $y_j$ by a representative $\tilde y_j$ of the same mask. A capped squared distance to any fixed set of achievable pixels is $2\sqrt M$-Lipschitz in the measurements. Indeed distance is 1-Lipschitz, and $t\mapsto\min(t^2,M)$ has that scalar bound on the nonnegative axis. The error of summing representatives is at most
+\[
+                      2\sqrt M\sum_j w_j\|y_j-\tilde y_j\|.
+\]
+An empty feasible set contributes a constant cap. Cell masses add. Taking an infimum on a common domain preserves an absolute uniform error. In an elimination tree one must add errors introduced by all merges and recompressions. A bound for a mean must be rescaled for an unnormalized sum.
+
+\subsection{Finite exact rank on an open product}
+We return to the minimum of separated sums in Section~\ref{sec:smooth}. At zero approximation error, differentiability imposes a stronger condition than the quantitative rank bound on small boxes.
+\begin{corollary}[Exact rank on a smooth box]\label{cor:exact}
+On a connected open product box, a smooth real kernel of finite exact separation rank is a sum of one row and one column function.
+\end{corollary}
+\begin{proof}
+Here is a direct proof that also works for $C^1$ kernels. Suppose there are $m$ terms. Fix an interior column $y$ and direction $d$ and write $p(x)=D_yK(x,y)d$. If the continuous function $p$ is nonconstant, its range contains an interval. Choose $m+1$ rows $x_i$ with distinct values of $p$.
+
+For each sufficiently small $t>0$ choose a winning term at each $(x_i,y+td)$. Two rows have the same winner. Along a sequence $t\downarrow0$ we can keep both rows $i,j$ and this winner $a$ fixed, since there are only finitely many triples. Hence
+\[
+ K(x_i,y+td)-K(x_j,y+td)=f_a(x_i)-f_a(x_j)
+\]
+along the sequence. Continuity gives the same equality at $t=0$. Subtraction and division by $t$ give $p(x_i)=p(x_j)$, a contradiction. This argument uses only that each value of $K$ equals one of the finitely many sums.
+
+Thus the $y$-derivative of $K(x,y)-K(x_0,y)$ vanishes in every direction. Connectedness of the column domain makes this difference constant in $y$. Evaluating at $y_0$ yields the two terms $K(x,y_0)-K(x_0,y_0)$ and $K(x_0,y)$.
+\end{proof}

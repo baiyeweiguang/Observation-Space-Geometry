@@ -1,0 +1,333 @@
+\section{Approximation of Conditional Reprojection Costs}\label{app:B}
+
+\subsection{Continuous encoding of the positive-part profiles}\label{sec:capacity}
+Restrict the conditional costs of Proposition~\ref{prop:hinge} to its one-dimensional path, with the knots and the query in the unit interval.
+Let $f(s)=n^{-1}\sum_j(s-a_j)_+^2$ and let $e_{n,d}$ be the infimum of worst-case uniform error over continuous encoders into $\R^d$ and arbitrary decoders. Assume $n$ known. A dimension sufficient uniformly in $n$ means one budget that works for all counts, with a separate encoder and decoder allowed for each count. More explicitly put
+\[
+ d_{\rm unif}(\varepsilon)=\sup_{n\ge1}\min\{d\ge0:e_{n,d}\le\varepsilon\}.
+\]
+For any single fixed $n$ the dimension is bounded by $n$.
+
+\begin{theorem}[Dimension of the one-dimensional family]\label{thm:width}
+For $2\le d<n$ one has
+\begin{equation}\label{eq:width}
+ \frac{1}{128(d+1)^3}\le e_{n,d}\le
+       \frac{32}{27\lfloor(d+1)/3\rfloor^3}.
+\end{equation}
+Consequently, uniformly in $n$, continuous encoding dimension for this family has order $\Theta(\varepsilon^{-1/3})$ as $\varepsilon\downarrow0$.
+\end{theorem}
+\begin{proof}
+For the lower bound take $r=d+1$ equal cells. In each cell put $\lfloor n/r\rfloor$ coincident knots movable through its middle half of width $w=1/(2r)$. Fix the remaining knots. Each movable mass is $q_0\ge1/(2r)$. By Borsuk--Ulam on the boundary of this parameter box two antipodal lists have the same code. Some cell has the two endpoint positions $\ell,\ell+w$. On that interval, earlier cells contribute only an affine difference because their masses match, and later cells contribute zero. The absolute second difference of the profile difference at the endpoints and midpoint is $q_0 w^2/2$. A common decoder accurate to $e$ gives an upper bound $8e$ on this difference. This proves the lower bound, also for uniform queries of $D(A,B)/n$ by taking the limit in \eqref{eq:read}.
+
+For the upper bound sort the knots. Move from zero to one at unit speed, pausing for $1/n$ time at each knot. Divide the resulting time interval $[0,2]$ into $K$ equal parts. A part runs from $\ell$ to $r'$ in position. Let $w_i$ be the overlap length of this time part with the $i$th pause, and set
+\[
+        m=\sum w_i=2/K-(r'-\ell),\quad b=\sum w_i a_i,\quad c=\sum w_i a_i^2.
+\]
+Store the $K-1$ internal positions and the two moments $b,c$ for each part. Sorting is continuous and the pause intervals are $[a_i+(i-1)/n,a_i+i/n]$. Overlap lengths and positions at time cuts are continuous, even for repeated knots.
+
+For this part decode zero to the left, $Q(s)=ms^2-2bs+c$ to the right, and $(s-\ell)Q(s)/(r'-\ell)$ in the interior. For zero width use the two outer rules, which agree at the knot. All but at most one part are exact. On a mixed part both contributions are in $[0,Q(s)]$. For $h=r'-\ell$,
+\[
+            Q(s)\le mh^2\le 4(m+h)^3/27=32/(27K^3).
+\]
+Take $K=\lfloor(d+1)/3\rfloor$. If $d\ge n$, storing all knots is exact. Thus the upper bound supplies a common budget. For the converse apply the lower bound at $n=d+1$ to each proposed common budget $d$ and solve for $d$.
+\end{proof}
+
+This upper bound is for the specified curve. Applying it to unrestricted pose queries would require additional control off that curve. A separate bit bound follows by choosing in each of $n$ equal cells a knot at the quarter or three-quarter position. At the latter position of the first differing cell two unnormalized profiles differ by $1/(4n^2)$. Error strictly below $1/(8n^2)$ therefore requires at least $n$ bits for a fixed-length code.
+\subsection{Chebyshev approximation of the positive part}
+
+Let $K(t)=t_+^2$, $T_\ell(\cos\theta)=\cos(\ell\theta)$. The cosine expansion of $K$ is
+\begin{equation}\label{eq:cheb}
+ K(t)=\tfrac14+\tfrac14T_2(t)+
+ \sum_{\ell\ge1,\ \ell\ {\rm odd}}
+ \frac{-4\sin(\ell\pi/2)}{\pi\ell(\ell^2-4)}T_\ell(t).
+\end{equation}
+Integrate $\cos^2\theta\cos(\ell\theta)$ on $[0,\pi/2]$, with normalization $1/\pi$ for the constant and $2/\pi$ otherwise. The product-to-sum identity gives these coefficients, whose absolute summability and Fourier uniqueness give uniform equality. Keep all displayed even terms and odd degrees through $2J+1$ to form $K_J$. For $\ell=2k+3$, the absolute coefficient times $\pi$ equals $1/[(2k+1)(2k+3)]-1/[(2k+3)(2k+5)]$. Hence
+\begin{equation}\label{eq:chebtail}
+               \norm{K-K_J}_{\infty,[-1,1]}
+                 \le\frac{1}{\pi(2J+1)(2J+3)}.
+\end{equation}
+This is the exact absolute tail sum used as an upper bound. To merge translations $K_J(s-a_j)$ one must first re-expand each in a common variable such as $2s-1$. The adaptive representation in \thm{thm:width} and this fixed basis have different rates.
+\subsection{Two-view costs at prescribed depths}\label{sec:rays}
+
+\paragraph{Depth ratios in relative coordinates.}
+
+In the two-view analysis the boundary consists of two cameras sharing private tracks. Work in the first camera frame. Let $R=U_1\T U_2$ map the second frame into the first. For baseline length $b_0=\norm{C_2-C_1}>0$, let $T=U_1\T(C_2-C_1)/b_0$ and measure both depths in baseline units. When centers coincide put $T=0$ and use any common unit. For one pair of pixels $p,q\in\R^2$, write
+\[
+       P=\bb(p),\quad Q=R\bb(q),\quad n=e_3,\quad m=Rn,\quad
+       \ell=n\times m,\quad H=\norm\ell^2 .
+\]
+Here $n,m$ denote optical axes. Let $U,V$ be the pixel correction vectors embedded in the first frame, with $n\cdot U=m\cdot V=0$. The cost is $\norm U^2+\norm V^2$, subject to
+\begin{equation}\label{eq:rays}
+ z(P+U)-w(Q+V)=T,\qquad z,w>0 .
+\end{equation}
+There are two useful choices of depth coordinates,
+\[
+  (\alpha,\beta,\gamma)=(z,w,1)/\sqrt{z^2+w^2},\qquad
+                   (r,\lambda)=(z/w,1/w).
+\]
+For a nonzero baseline the shared domain is $\Sph\times\SO$, of dimension five. This removes one scale from a general six-degree-of-freedom relative motion. If other variables fix or compare scales, this reduction must respect their common units.
+
+\paragraph{Relative translation at parallel optical axes.}
+
+For $m=n$, let $Q=(q',1)$ and $T=(t,\delta)$. Then $\alpha-\beta=\gamma\delta$ and $\alpha^2+\beta^2=1$. The minimum transverse cost at these parameters is
+\begin{equation}\label{eq:parray}
+                     \norm{\alpha p-\beta q'-\gamma t}^2 .
+\end{equation}
+Indeed for $\alpha U-\beta V=e$ the least-norm solution is $U=\alpha e,V=-\beta e$. When $\delta\ne0$ put $s=t/\delta$, $h=\alpha-\beta$, $d=\alpha p-\beta q'$. Each point of the positive quarter-circle with $h\delta>0$ supplies four real coefficients,
+\[
+      \norm{d-hs}^2=A\norm s^2-2B\T s+C,\qquad (A,B,C)=(h^2,hd,\norm d^2).
+\]
+Add these coefficients for a joint choice of per-track depths. If the entire plane is allowed and $A>0$, eliminating $s$ gives $C-\norm B^2/A$ at $B/A$. For $A=0$ from a sum of these squares, $B=0$. If $q'=D_\varphi q$ is a roll, the summed $B$ has form $B_0+D_\varphi B_1$ and $C$ has only a constant and first circular harmonics. Since $\norm{B_0+D_\varphi B_1}^2$ has the same property, the reduced branch is $a+b\cos\varphi+c\sin\varphi$. Its unconstrained minimum is $a-\sqrt{b^2+c^2}$. The outer infimum over branch choices remains.
+
+If $\delta=0$ and $\norm t=1$, then $\alpha=\beta=1/\sqrt2$. Minimizing in $\gamma>0$ gives
+\[
+       \tfrac12\big(\norm{p-q'}^2-(t\cdot(p-q'))_+^2\big).
+\]
+At $T=0$ the value is $\norm{p-q'}^2/2$. For antiparallel axes $Q=(q',-1)$ and $\alpha+\beta=\gamma\delta$, requiring $\delta>0$. For such $\delta$ the same four-coefficient rule uses $h=\alpha+\beta$ and the full positive arc.
+
+\paragraph{Minimum correction at oblique axes.}
+
+\begin{theorem}[Elimination of four pixel corrections]\label{thm:ray}
+For $H>0$ and $r,\lambda>0$ put $E=\lambda T-rP+Q$. The least cost $f_{r,\lambda}$ at these depths satisfies
+\begin{equation}\label{eq:eliminate}
+       H f_{r,\lambda}
+        =(n\cdot E)^2+\frac{(m\cdot E)^2}{r^2}
+                          +\frac{(\ell\cdot E)^2}{1+r^2}.
+\end{equation}
+The single-track profile $m(T,R)$ is the infimum over the two positive parameters.
+\end{theorem}
+\begin{proof}
+The constraint is $rU-V=E$. With $\kappa=n\cdot m$ take orthonormal transverse bases $(m-\kappa n,\ell)/\sqrt H$ and $(n-\kappa m,\ell)/\sqrt H$, respectively. Projection onto $m$ fixes the first coordinate of $U$ at $(m\cdot E)/(r\sqrt H)$, and projection onto $n$ fixes the first coordinate of $V$ at $-(n\cdot E)/\sqrt H$. The other two coordinates obey $ru-v=(\ell\cdot E)/\sqrt H$. The identity $(ru-v)^2+(u+rv)^2=(1+r^2)(u^2+v^2)$ gives the last term at $u+rv=0$. The three projected equations imply the original vector equation because $n,m,\ell$ are independent.
+\end{proof}
+
+Let $B_r$ be the matrix with rows $n\T,m\T/r,\ell\T/\sqrt{1+r^2}$. Write $a_r=B_r T$, $b_r=B_r(rP-Q)$. Then $H f_{r,\lambda}=\norm{\lambda a_r-b_r}^2$. For $T\ne0$, $a_r\ne0$ and
+\begin{equation}\label{eq:scale}
+ \inf_{\lambda>0} H f_{r,\lambda}=\norm{b_r}^2-
+                   \frac{(a_r\cdot b_r)_+^2}{\norm{a_r}^2}.
+\end{equation}
+It is attained exactly when $a_r\cdot b_r>0$. Otherwise $\lambda\downarrow0$ approaches the value, corresponding to infinite depth at fixed $r$. For $T=0$ the cost is independent of $\lambda$. If $b_r\ne0$, the Chebyshev error from \eqref{eq:chebtail} applied to the normalized dot product is multiplied by $\norm{b_r}^2/H$. This factor can diverge as $r\downarrow0$.
+
+\paragraph{Low-degree representation of branch numerators.}
+
+For the unminimized branch define
+\[
+ x=n\cdot T,\quad y=m\cdot T,\quad v=\ell\cdot T,\quad
+ a=n\cdot Q,\quad b=m\cdot P,\quad c=\ell\cdot P,\quad e=\ell\cdot Q .
+\]
+The scalar $y$ now denotes an axial projection. Since $m\cdot Q=1$, \eqref{eq:eliminate} becomes
+\begin{equation}\label{eq:base}
+ H f_{r,\lambda}=(\lambda x-r+a)^2+
+       \left(\frac{\lambda y+1}{r}-b\right)^2+
+       \frac{(\lambda v-rc+e)^2}{1+r^2}.
+\end{equation}
+The triple product $e=n\cdot R(n\times \bb(q))$ is linear in $R$. Thus for fixed $r,\lambda$ the numerator has degree at most two separately in $T$ and the entries of $R$.
+
+\begin{proposition}[Harmonic basis for branch numerators]\label{prop:harm}
+For unit $T$ and $H>0$, $H f_{r,\lambda}$ is a linear combination of at most $9\cdot35=315$ real product features. These are the degree-zero through degree-two spherical harmonics and rotation matrix coefficients in real form.
+\end{proposition}
+\begin{proof}
+Normalize the five symmetric traceless matrices $\diag(1,-1,0),\diag(1,1,-2)$ and $e_i e_j\T+e_j e_i\T$ for $i<j$ in Frobenius norm, writing $E_p$ for this basis. Use
+\[
+ \Phi_T=(1,T_i,T\T E_p T),\quad
+ \Phi_R=(1,R_{ia},\ip{E_p}{RE_qR\T}_F).
+\]
+Splitting a matrix into its scalar, antisymmetric, and traceless symmetric parts gives
+\begin{align*}
+ T_iT_j&=\delta_{ij}/3+\sum_p(E_p)_{ij}\,T\T E_pT,\\
+ R_{ia}R_{jb}&=\delta_{ij}\delta_{ab}/3+
+       \tfrac12(e_i\times e_j)\T R(e_a\times e_b)\\
+ &\hspace{1.4em}+\sum_{p,q}(E_p)_{ij}(E_q)_{ab}\ip{E_p}{RE_qR\T}_F .
+\end{align*}
+For the second equality conjugate $e_a e_b\T$ by $R$. Substitution in \eqref{eq:base} proves the expansion. These three components give the usual real representations of orders $0,1,2$ \cite{harmonic}.
+
+There is also a choice of coordinates without square roots. Restrict each symmetric pair to
+$\mathcal I=\{11,22,12,13,23\}$. The last five components on the sphere and the last twenty-five on the rotation group can be taken as
+\[
+ T_iT_j-\delta_{ij}/3,\qquad
+ \tfrac12(R_{ia}R_{jb}+R_{ib}R_{ja})-\delta_{ij}\delta_{ab}/3
+ \qquad(ij,ab\in\mathcal I).
+\]
+Indeed, the missing diagonal entry is the negative sum of the other two. For the rotation coefficients this applies in both pairs, by $R^\top R=RR^\top=I$. Restriction to $\mathcal I$ is therefore an isomorphism on the symmetric traceless space. The change of coordinates in the last block is its tensor square.
+\end{proof}
+The count is an ambient bound for one numerator. It neither asserts minimality nor bounds the number of branches needed after minimizing over depths.
+\subsection{Elimination of conditional coefficients}\label{sec:algebra}
+
+\paragraph{Elimination of shared coefficients.}
+
+For features $\phi(s)$ and a coefficient set $\calC$ let
+\[
+                f_{\calC}(s)=\inf_{c\in\calC}\ip c{\phi(s)} .
+\]
+Here a coefficient set may be a continuum described by a finite formula. We first assume all branches share the same domain. Features on different label sets are lifted to a common tensor basis using the constant function on absent labels.
+
+\begin{proposition}[Coefficient rules]\label{prop:algebra}
+Adding two independent profiles uses the Minkowski sum $\calC+\calD$. If $\phi(s,u)=\phi_S(s)\otimes\psi(u)$ and a coefficient is reshaped as a matrix $A$, then eliminating $u$ replaces the matrices by
+\begin{equation}\label{eq:contract}
+                  \{A\psi(u):A\in\calC,\ u\in\mathcal U\}.
+\end{equation}
+For value queries one may take the closed convex hull of this set.
+\end{proposition}
+\begin{proof}
+The infimum over a Cartesian product of private choices separates into the sum of infima. The tensor pairing equals $\ip{A\psi(u)}{\phi_S(s)}$. Taking the two infima in either order gives \eqref{eq:contract}. A continuous linear functional has the same infimum on a set and its closed convex hull.
+\end{proof}
+
+When two factors share $u$ the contraction is $(A+B)\psi(u)$. 
+
+\paragraph{Minimization over unrestricted directions or rotations.}
+
+For a full sphere and quadratic features there is a finite convex description,
+\begin{equation}\label{eq:sdp}
+ \co\{(u,uu\T):\norm u=1\}
+  =\left\{(v,X):\ \begin{bmatrix}1&v\T\\ v&X\end{bmatrix}\succeq0,\quad\tr X=1\right\}.
+\end{equation}
+One inclusion follows directly. At an extreme point factor the displayed matrix as $VV\T$ with full column rank $k$. For $k\ge2$ the space of symmetric $k\times k$ matrices has dimension greater than two. Some nonzero symmetric $D$ makes $VDV\T$ preserve both affine conditions to first order. The matrices $V(I\pm\epsilon D)V\T$ are feasible for small $\epsilon$ and give a nontrivial decomposition. Thus all extreme points have rank one. Compactness and convexity give the result. Consequently a quadratic $u\T Qu+2b\T u+c$ reduces to minimizing $\ip QX_F+2b\T v+c$ under a $4\times4$ semidefinite constraint. Additional visibility restrictions change the relevant convex hull.
+
+For a polynomial rotation branch of order at most two, a unit quaternion expresses rotation entries as quadratics, and a threshold query reduces to a polynomial inequality of degree at most four on the unit three-sphere. Real quantifier elimination gives an exact decision procedure. In \eqref{eq:base} the denominator depends on the rotation. To test a threshold $t$ one must compare the numerator with $tH$ under $H>0$ and also treat the parallel and antiparallel cases.
+
+\paragraph{Feasibility of rational representations on a graph.}
+
+For one edge write $v=U_i\T(X_j-C_i)$, $z=v_3$ and
+$N=(v_1-y_1z)^2+(v_2-y_2z)^2$. Represent its contribution by $(N,z^2,\{z\})$. A general triple $(P,Q,\mathcal G)$ means cost $P/Q$ on $Q>0$ and $g>0$ for every $g\in\mathcal G$. Use monomials, or Chebyshev polynomials on bounded position boxes, and real matrix coefficients for rotations. If $\phi_i\phi_j=\sum_k M_{ij}^k\phi_k$, write
+$(a\star b)_k=\sum_{i,j} M_{ij}^k a_i b_j$. Products of rotation coefficients use tensor-product decomposition. Retain the full product degree in an exact operation.
+
+\begin{proposition}[Rational merge]\label{prop:frac}
+For each pair of feasible branches the merged coefficient triple is
+\begin{equation}\label{eq:frac}
+ \left(P\star Q'+Q\star P',\quad Q\star Q',\quad
+       \mathcal G\cup\mathcal G'\cup\{Q,Q'\}\right),
+\end{equation}
+with zero padding into the common basis. To hide a variable, contract the numerator, denominator and every positivity condition at the same state, and take the union over its allowed states.
+\end{proposition}
+\begin{proof}
+Evaluation converts $\star$ to multiplication. Keeping both original denominator tests excludes the case that two negative denominators multiply to a positive number. With these tests \eqref{eq:frac} is ordinary fraction addition. A strict value query is feasibility of $P-tQ<0$ with all conditions, and a realized non-strict query uses $P-tQ\le0$ on the original branches. Existential quantification of the shared state proves the elimination rule.
+\end{proof}
+
+This gives a coefficient representation for arbitrary finite graphs with all pose scales retained. It is closed under the indicated set operations. It does not imply a bound on the number of resulting inequalities, their degrees after projection, or the size of a finite list of branches.
+
+\paragraph{Propagation of uniform error.}
+
+When $|\phi_i|\le1$ and each omitted vector lies within $\eta$ in $\ell^1$ of a retained vector, the restricted infimum is larger by at most $\eta$. This follows by comparing the two linear forms for every state and then taking infima. A common positive denominator bounded below by $h_0$ changes the bound to $\eta/h_0$. Compare branches only on domains where their conditions agree. A convex combination of other retained vectors can be deleted exactly for value queries.
+
+More generally, suppose approximations on identical feasible domains satisfy $0\le \widehat f_i-f_i\le e_i$ at every finite value, preserving empty fibers. Adding the functions and eliminating any shared variable gives
+\[
+ 0\le \inf_u\sum_i\widehat f_i(s,u)-\inf_u\sum_i f_i(s,u)\le\sum_i e_i
+\]
+where finite. The same conclusion with absolute errors follows from two inequalities. Apply it recursively, charging each new approximation once. Existence of an optimizer and its location do not follow from a small uniform value error.
+\subsection{Uniform approximation over relative poses}\label{sec:approx}
+
+\paragraph{Compactification of positive-depth limits.}
+
+Assume $\norm p,\norm q\le Y$, $\norm T=1$, and $\sqrt H\ge\sigma>0$. This excludes both nearly parallel and nearly antiparallel axes. There is no lower bound on private point depth. Set
+\begin{equation}\label{eq:limits}
+ M_0=2(Y+2/\sigma)^2,\qquad
+ D\ge\sqrt{1+(Y+\sqrt{M_0+1})^2},\qquad r_0=1/(2D).
+\end{equation}
+For constants depending only on $Y,\sigma$, one can use the smallest allowed $D$.
+
+\begin{lemma}[Two charts in each camera order]\label{lem:cover}
+The single-track infimum is the minimum over the following closed rectangles, used in both camera orders.
+\begin{enumerate}
+\item Always use \eqref{eq:base} on $r\in[r_0,1]$, $\lambda\in[0,2D]$.
+\item If $y\le-1/(4D)$, also use $r\in[0,r_0]$, $\tau\in[-D,D]$, $\lambda=(r\tau-1)/y$, with the continuous formula
+\begin{equation}\label{eq:near}
+ H f^{\rm near}_{r,\tau}=(\lambda x-r+a)^2+(\tau-b)^2+
+                            \frac{(\lambda v-rc+e)^2}{1+r^2}.
+\end{equation}
+\end{enumerate}
+In the reverse order the scalars $(x,y,v,a,b,c,e)$ become $(-y,-x,v,b,a,-e,-c)$.
+\end{lemma}
+\begin{proof}
+Allow a point to recede in direction $n+m$. In each image the limiting pixel norm is $(1-n\cdot m)/\sqrt H\le2/\sigma$. Thus $m(T,R)\le M_0$. Along a minimizing sequence with costs at most $M_0+1$, both corrected ray norms are at most $D$. Choose the order with $0<r\le1$. The equation $\lambda T=r(P+U)-(Q+V)$ bounds $\lambda$ by $2D$. When $r\le r_0$, dotting with $m$ yields
+\[
+                1+\lambda y=r\tau,\qquad \tau=m\cdot(P+U),\quad |\tau|\le D .
+\]
+Thus $\lambda y\le-1/2$, which forces the stated condition on $y$. Conversely the near rectangle has $r\tau\le1/2$ and $y<0$, so $\lambda>0$. Substitution cancels the factor $1/r$ and gives \eqref{eq:near}. In either chart every interior parameter is physical, and the added faces $\lambda=0$ or $r=0$ are limits of admissible parameters in the same chart. All rectangles are compact, proving the value identity. Swapping $(n,m,P,Q,T)$ for $(m,n,Q,P,-T)$ gives the stated scalar rule.
+\end{proof}
+
+The profile is continuous on the nonzero-baseline oblique domain. Upper semicontinuity was proved in \sect{sec:boundary}. For the reverse inequality take minimizers on the closed rectangles along a convergent pose sequence, with common local $\sigma,Y,D$. Extract a fixed rectangle type and converging parameters. The activation inequalities are closed, so the limit gives an available value at the target. This proves lower semicontinuity. Consequently $m_A=L_A$ there for independent private tracks. A minimizer on an added face alone cannot certify $T_A$.
+
+\paragraph{Second-order control of the ratio grid.}
+
+For fixed $r$ both rectangles use a strictly convex quadratic in the other coordinate $u=\lambda$ or $\tau$. In the first case $B_r T\ne0$. In the second, $(\tau-b)^2$ supplies positive curvature. For $Au^2-2Bu+C$ on $[u_-,u_+]$, use
+\[
+               u_*=\min\{u_+,\max\{u_-,B/A\}\}.
+\]
+Thus three conditional rational formulas suffice at each node, with comparisons against $Au_\pm$.
+
+\begin{lemma}[Endpoint bound]\label{lem:secant}
+Let $C\ge0$ and suppose the common domain is nonempty and the objective bounded below. Suppose each fixed-$u$ function $F$ satisfies
+$F(y,u)\le F(x,u)+p(x,u)(y-x)+C(y-x)^2$ on a closed interval. On an endpoint-inclusive grid of mesh at most $\Delta$, sampling only the first variable and minimizing over the same $u$ domain at each node increases the infimum by at most $C\Delta^2/4$.
+\end{lemma}
+\begin{proof}
+For $l\le x\le h$ neighboring nodes take the weighted average of the two endpoint inequalities with weights $(h-x)/(h-l)$ and $(x-l)/(h-l)$. The linear term cancels, leaving $C(x-l)(h-x)\le C\Delta^2/4$. The better endpoint with its own optimized $u$ does at least as well as this average. Take the infimum over the comparison pairs.
+\end{proof}
+
+\begin{theorem}[Uniform ratio grid]\label{thm:grid}
+Divide the ratio interval of each active rectangle into $K\ge1$ equal parts and apply the quadratic rule at its nodes. The best sampled cost $\widehat m_K$ uses at most $4(K+1)$ scalar quadratic minimizations. For $P_0=1+Y$ define
+\begin{align}
+ C_*=\sigma^{-2}\bigg[ &(4D^2+1)^2+(4D+P_0)^2+(4D^2+P_0)^2 \notag\\
+                     &+\frac{3(2D+1)^2}{r_0^4}+\frac{2(2D+1)P_0}{r_0^3}\bigg].
+\end{align}
+Then $0\le \widehat m_K-m\le C_*/(4K^2)$ uniformly, also for averages of independent tracks with the same bounds.
+\end{theorem}
+\begin{proof}
+At fixed second coordinate the first term of either numerator is the square of an affine function with slope bounded by $4D^2+1$. Indeed in the near chart $\lambda=L_0+rL_1$ with $|L_0|\le4D$, $|L_1|\le4D^2$. The third term has the form
+\[
+ \frac{(a_0+b_0r)^2}{1+r^2}
+       =\min_w\{(a_0+rw)^2+(b_0-w)^2\}.
+\]
+At $x$ fix $w_x=(b_0-a_0 x)/(1+x^2)$. This supplies an upper quadratic with coefficient $w_x^2\le a_0^2+b_0^2$, where $|a_0|\le4D+P_0$ and $|b_0|\le4D^2+P_0$. The near middle term is constant. The ordinary middle term $(p_0/r-q_0)^2$ has half second derivative $3p_0^2/r^4-2p_0 q_0/r^3$ with $|p_0|\le2D+1,|q_0|\le P_0$. Summing these bounds and using $H\ge\sigma^2$ proves the common majorant. Every interval has length at most one. Apply Lemma~\ref{lem:secant} in the winning chart. No derivative of the minimizing depths is required.
+\end{proof}
+\paragraph{Parallel axes}
+A separate bound includes the transverse case $\delta=0$. For equal axes and a unit baseline let $D_\parallel=\sqrt{1+(Y+\sqrt{2Y^2+1})^2}$, $\Lambda=\sqrt2 D_\parallel$. Use
+\[
+ \alpha,\beta=\frac{\sqrt{2-(\gamma\delta)^2}\ \pm\gamma\delta}{2},\quad
+ 0\le\gamma\le 1/\max(|\delta|,1/\Lambda).
+\]
+Taking $\gamma\downarrow0$ bounds cost by $2Y^2$ in the limit. The ray norm bound on near-optimal sequences gives $\gamma\le\Lambda$, proving coverage as before. Since $|\gamma\delta|\le1$, differentiating bounds both first and second derivatives of $\alpha,\beta$ by one. For \eqref{eq:parray} this bounds half the second derivative by $M_\parallel=(2Y+1)^2+(2Y+\Lambda)2Y$. Lemma~\ref{lem:secant} yields $M_\parallel\Lambda^2/(4K^2)$. For opposite axes and $\delta>0$, sample the positive quarter-circle in angle. The cost is $\norm{A(\cos\theta,\sin\theta)\T}^2$, $A=[p-s,-q'-s]$, $s=t/\delta$. Half its second derivative is at most $\norm A_F^2$, giving the pose-dependent bound $\norm A_F^2\pi^2/(16K^2)$.
+
+\paragraph{Uniform error independent of track count.}
+
+Now take $N$ independent private tracks with the same two boundary cameras, and let $\bar m=N^{-1}\sum_{i=1}^N m_i$. Use the common constants of \eqref{eq:limits}. Partition the pose set by the truth values $i,j\in\{0,1\}$ of the forward and reverse near-chart tests $y\le-1/(4D)$ and $x\ge1/(4D)$. In each region put
+\begin{equation}\label{eq:common}
+                   Q_{ij}=H y^{2i} x^{2j}\ge q_0:=\sigma^2/(4D)^4 .
+\end{equation}
+An exponent zero denotes a factor one. Clearing $y^2$ in the near formula gives
+\begin{align}
+ Hy^2 f^{\rm near}_{r,\tau}
+  ={}&[(r\tau-1)x-y(r-a)]^2+y^2(\tau-b)^2 \notag\\
+     &+\frac{[(r\tau-1)v-y(rc-e)]^2}{1+r^2} .\label{eq:cleared}
+\end{align}
+Its bidegree in $(T,R)$ is at most $(2,4)$. The corresponding reverse expression uses $-x$ for $y$, with no rotation dependence in $x$. Its bidegree before the common denominator is at most $(2,2)$. After passing to \eqref{eq:common}, either near branch has degree at most $(4,4)$ and either ordinary branch at most $(6,4)$. The dimension of a common harmonic space is bounded by
+\begin{equation}\label{eq:8085}
+ \left(\sum_{\ell=0}^{6}(2\ell+1)\right)
+ \left(\sum_{k=0}^{4}(2k+1)^2\right)=49\cdot165=8085 .
+\end{equation}
+This uses the spherical harmonic decomposition of polynomials and the fact that tensor products of $k$ copies of the rotation vector representation have orders at most $k$ \cite{harmonic,clebsch}. Alternatively all arguments below apply to the finite monomial spanning list.
+
+The single-track numerator coefficient set is a finite union of continuous images of compact rectangles. Its norm is bounded uniformly in the allowed data since all parameter denominators are bounded away from zero after the chart change. For the average the coefficient set is $N^{-1}(\calC_1+\cdots+\calC_N)$, retaining compactness and the same uniform bound.
+
+\begin{theorem}[Selection on five pose coordinates]\label{thm:packing}
+Under the hypotheses of Lemma~\ref{lem:cover}, for $0<\varepsilon\le1$ there exists a piecewise selection of $O_{\sigma,Y}(\varepsilon^{-5/2})$ joint branches in total such that
+\[
+                 0\le\widehat m(T,R)-\bar m(T,R)\le\varepsilon
+\]
+throughout the allowed pose domain. Each retained numerator fits in \eqref{eq:8085} and uses its region's common denominator. The branch count is independent of $N$.
+\end{theorem}
+\begin{proof}
+Cover $\Sph$ by choosing a largest absolute component, its sign, and the ratios of the other two components to it. Normalize to unit length. Likewise choose a largest absolute quaternion component, positive up to antipodal equivalence, and the other three ratios. This gives finitely many charts in $[-1,1]^5$ with smooth extensions of the pose map over the full cube. Fix a chart and a truth region. Extend every branch numerator $F_a(z)$ using the same allowed parameter rectangles throughout the cube, without evaluating any pose-dependent denominator there. Uniform coefficient bounds and smooth features give constants $M_1,G$ independent of $N$ with
+$\nabla^2 F_a\preceq M_1 I$ and $\norm{\nabla F_a}_\infty\le G$.
+
+Write $f(z)=\min_a F_a(z)$ and set $g_a(z)=M_1\norm z^2/2-F_a(z)$, $g=\max_a g_a$. These functions $g_a,g$ are convex. At every legal $z$ select a winner $a_z$ and put $p_z=\nabla g_{a_z}(z)$. Compactness gives a winner even for a continuum of parameters. Its supporting plane supports $g$. Applying the two supporting inequalities at $z,w$ gives
+\begin{align}
+ 0\le F_{a_w}(z)-f(z)
+ &=g(z)-g_{a_w}(z)\notag\\
+ &\le(p_z-p_w)\T(z-w)
+ \le\tfrac14\norm{(z+p_z)-(w+p_w)}^2 .\label{eq:pack}
+\end{align}
+The last step subtracts the nonnegative square of the difference of the two increments. This argument allows ties and nondifferentiable envelopes.
+
+The vectors $z+p_z$ lie in $[-B_0,B_0]^5$ with $B_0=1+M_1+G$. Partition each axis into intervals of length at most $2\sqrt{q_0\varepsilon/5}$. Retain one winning branch per occupied cell. Within a cell the last bound in \eqref{eq:pack} is at most $q_0\varepsilon$. Division by $Q_{ij}\ge q_0$ gives the desired uniform error. At most $\lceil B_0\sqrt{5/(q_0\varepsilon)}\rceil^5$ cells are needed per chart and region. The number of charts and regions is fixed.
+\end{proof}
+
+The proof selects joint winners existentially. A cell can be tested by real quantifiers over poses, feasible branches, and comparisons with all competitors. Such a construction may be expensive and discontinuous in the measurements. No matching lower bound, quantization rate, or running-time guarantee is implied. For a total cost with budget $\varepsilon$ the average budget must be $\varepsilon/N$. This result concerns a different domain and encoder class from \thm{thm:width}.

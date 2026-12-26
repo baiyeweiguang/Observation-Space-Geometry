@@ -1,0 +1,103 @@
+\section{Sparse Solution of the Relative Camera System}\label{sec:zero}\label{ch:14}
+
+We now combine three operations. Point elimination produces a reduced camera equation. A block preconditioner approximates its inverse in relative coordinates. Visibility and objective tests select a physical reconstruction from the resulting proposals. Each operation has a different accuracy requirement.
+
+\subsection{Assembly in relative pose coordinates}
+For $q=(X,Y,Z)$ in the observing camera define
+\[
+ D\pi(q)=\begin{pmatrix}
+ 1/Z&0&-X/Z^2\\
+ 0&1/Z&-Y/Z^2\\
+ 1/Z&0&-(X-B)/Z^2
+ \end{pmatrix}.
+\]
+With a left rotation increment the world camera and point Jacobians are
+\[
+ J_{C,ij}=D\pi(q)\,[\,-[q]_\times\ \ -R_i\,],\qquad
+ J_{P,ij}=D\pi(q)R_i .
+\]
+Omit the camera columns at the fixed pose and keep its point rows. Sum duplicate camera contributions, using each observed pair once. For track $j$, stack its rows into $A_j,B_j$ for cameras and point, with $A_j$ zero outside the support. Define
+\[
+ D_j=B_j\T B_j,\quad L_j=A_j\T B_j,\quad
+ g_j=B_j\T r_j,\quad S=\sum_j(A_j\T A_j-L_j D_j^{-1}L_j\T).
+\]
+Use solves for inverse actions. The reduced equation and point recovery are
+\[
+ S d_C=-\sum_j(A_j\T r_j-L_jD_j^{-1}g_j),\qquad
+ d_j=-D_j^{-1}(g_j+L_j\T d_C).
+\]
+These are Gauss--Newton equations for $\tfrac12 E$.
+
+Elimination by a projected Jacobian gives the same reduced quadratic in exact arithmetic and permits square-root implementations \cite{sqrt,demmel}. For a stereo sequence the difference metric of Section~\ref{sec:metric} gives an equivalent expression. On a chain one can instead transform the assembled camera blocks without explicitly forming the dense cumulative map.
+Let $S_{ij}$ be the camera Schur blocks before fixing the first pose, expressed in a common world twist basis about one origin. A spatially constant twist induces a rigid change of the whole scene, which the eliminated points can follow. Hence $\sum_j S_{ij}=0$. The change from edge increments to camera increments is a prefix sum. For $e\ge f$ the reduced edge block is therefore
+\[
+ H_{ef}=\sum_{i>e,j>f}S_{ij}=-\sum_{i>e,j\le f}S_{ij}.
+\]
+Changing the twist origin to the right endpoint on either side multiplies this block by the corresponding local basis changes. The rightmost expression only visits pairs crossing both cuts. It excludes all camera diagonal blocks. Reverse sums within a column followed by accumulation across columns compute all such blocks in work proportional to the stored band. The right-hand side uses a suffix sum of camera gradients.
+For a track touching $l$ poses, eliminating its three point coordinates can create a clique with $O(l^2)$ camera blocks. In a time-ordered chain, let $w$ be a bound on the resulting block half-bandwidth throughout elimination, $N$ the number of poses and $L$ the observation count. With fixed block size, band storage is $O(Nw)$, direct factorization is $O(Nw^2)$ and each triangular solution costs $O(Nw)$. Assembly in a conventional pointwise scheme costs $O(L+\sum_j l_j^2)$. On a general graph the elimination fronts replace this bandwidth. The estimates are linear in trajectory length only when the relevant widths and work per pose stay bounded.
+
+For a rooted tree the corresponding matrix action uses a forward traversal to accumulate motions, the observation-based Schur product, and a reverse traversal to add descendant forces. Applying this operator needs no array indexed by pairs of image coordinates.
+
+\subsection{Block preconditioning with spectral corrections}
+
+Visibility-based preconditioners use the graph of shared landmarks \cite{vis}. Multigrid, multidirectional conjugate gradients and power series provide other constructions for large camera systems \cite{mg,mcg,power}. The correction studied here uses restricted inverses of the whitened cross couplings. All products in the Krylov iteration use the full reduced matrix.
+
+Let $S$ now denote the reduced matrix in the solved coordinates and let $h$ be its right-hand side. For $D=\diag_i S_{ii}=LL\T$, the block preconditioner is $M_0=L\invT L^{-1}$. In the relative stereo solver, called Zero, a group consists of up to sixteen successive edges. The paired variant, Edge, assigns orthogonal left and right response spaces to each group. Their bases are obtained from the action of the neighboring blocks on exterior trial motions as in Section~\ref{sec:spec}. Each exterior trial matrix consists of the six unit displacements of the immediately adjacent edge outside the group. Two passes of modified Gram--Schmidt remove the previously allocated directions, processing the left response first. A relative norm at most $10^{-10}$ is treated as zero. For a pair, restrict $F=L^{-1}SL\invT$ to its two bases. Applying the inverse of that restriction to $(a,b)$ requires
+\[
+ y=(I-KK\T)^{-1}(b-Ka),\qquad x=a-K\T y .
+\]
+The correction replaces $(a,b)$ by $(x,y)$ and leaves the orthogonal complement fixed. Inserting these inverses in Theorem~\ref{th:pair} and undoing whitening gives the SPD operator $M$. The small systems are independent. The same $M$ can be reused while the base matrix remains fixed.
+
+For completeness, let $e_0=h-Sq_0$, $z_0=Me_0$ and $p_0=z_0$. Until the residual test is satisfied, preconditioned conjugate gradients (PCG) uses
+\[
+ \alpha_j=\frac{e_j\T z_j}{p_j\T Sp_j},\quad
+ q_{j+1}=q_j+\alpha_jp_j,\qquad e_{j+1}=e_j-\alpha_jSp_j,
+\]
+\[
+ z_{j+1}=Me_{j+1},\qquad
+ p_{j+1}=z_{j+1}+\frac{e_{j+1}\T z_{j+1}}{e_j\T z_j}p_j.
+\]
+The first nonzero correction is exactly the line maximizer of Section~\ref{sec:certificate}. Subsequent directions use conjugacy. A gain in the determinant bound alone gives no bound on elapsed time.
+
+On the general camera graphs used below, the recursive construction groups at most eight cameras at a time. Nine trial fields describe three translations, three rotations, scale, focal length and a radial distortion direction. A local response basis $Q$ splits the whitened action into the identity on the complement and a solve on $Q\T FQ$. The same construction is applied on the reduced space until a direct solve is used. The two finite-update policies compared on these graphs share this linear solver.
+
+\subsection{Acceptance of visible reconstructions}\label{sec:iteration}
+Fix the base $s$ and define $F(\xi)=\tfrac12\norm{r(\Psi_s(\xi))}^2$. In these coordinates $\nabla F(0)=J\T r$ and $H=J\T J$. Take the predictor $\xi_1=d$ and, without changing the base or the factorization, iterate
+\begin{equation}\label{eq:chordupdate}
+ \xi_{j+1}=T(\xi_j)=\xi_j-H^{-1}\nabla F(\xi_j),\qquad \xi_0=0 .
+\end{equation}
+Geodesic acceleration \cite{geo} uses directional residual curvature. Equation~\eqref{eq:chordupdate} instead applies a fixed-matrix chord iteration to stationarity. Its second evaluation uses the derivative of the full finite retraction. For a noisy problem that distinction matters.
+
+We specify the ideal update using the undamped solve for $d$. A successful trial must satisfy every depth constraint and lower the sum of squared residuals relative to the current proposal.
+Choose the middle observation of each time-ordered track as its anchor, taking the later of two middle observations. Let $n$ bound the number of step halvings, let $k$ bound the number of global corrections and let $e$ indicate whether a point-only refinement is permitted. Write $\mathcal R(z)=r(\Psi_s(z))$.
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}rY@{}}
+\toprule
+ & One guarded update at a regular scene\\\midrule
+1 & Build the base blocks above and solve for $d$. Set $z=0$.\\
+2 & For $a=0,\ldots,n$, test $u=2^{-a}d$. At the first visible strict decrease over $0$, set $z=u$ and leave the search. If none qualifies retain $0$.\\
+3 & Only if the unit predictor was accepted, repeat at most $k$ times. Evaluate $g=\D\mathcal R(z)\T\mathcal R(z)$. Solve $Hc=-g$ with $H=J\T J$ at the base. Test $z+c$ using the same base. Replace $z$ on visible strict decrease. Otherwise leave the correction loop.\\
+4 & Decode $\Psi_s(z)$ using updated edges and moving anchors. If $e$ is true, solve for each independent point using its current Jacobian, and evaluate the full new scene. Accept it only if visible and strictly better.\\
+5 & Return the resulting poses and points. Recompute anchors, edges and all base blocks before another outer call.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+For a failed solve the corresponding proposal is skipped. A point-only correction is the least-squares increment $-(B_j\T B_j)^{-1}B_j\T r_j$ at the current decoded geometry, with cameras held fixed. This is a separate objective test.
+The consistency condition on a general observation graph is as follows. Assign a route from one common root to each pose. A forward observation step appends the corresponding edge to a route and a backward step cancels the last edge. Assume each landmark has an observation at its anchor. This last condition allows the output scene to serve as the next input.
+
+On a chain these conditions hold by taking the ordered paths from the first pose. For a fixed accepted global trial let $\Phi_i$ be the world-to-camera isometry obtained along the route to $i$. The retraction at the root fixes the gauge. At anchor $a_j$, write $\bar q_j=(\bar x_j,\bar y_j,1)$ for the new ray, $\bar\rho_j>0$ for the new inverse depth and $p_j$ for the optional displacement in scaled anchor coordinates. In these coordinates a world point increment $\delta P_j$ is $p_j=\bar\rho_j\bar R_{a_j}\delta P_j$. Put
+\[
+          X'_j=\Phi_{a_j}^{-1}((\bar q_j+p_j)/\bar\rho_j).
+\]
+The edge recurrences of Proposition~\ref{prop:cancel} now give the scaled vector $\bar\rho_j\Phi_i(X'_j)$ at every observation of $j$. In particular the local visibility and cost tests concern one physical point per track.
+
+Each route is a composition of maps $x\mapsto Rx+t$ with $R\in\SO$. The product has rotation given by the ordered product of its factors and center $-R\T t$ for the resulting translation $t$. Hence all observations use the same pose for a given camera.
+\begin{theorem}[Monotone descent on visible scenes]\label{thm:loop}
+Suppose the initial poses have proper rotations, the anchor and observation depths are strictly positive and the routes and anchor observations satisfy the conditions above. At every iteration allow arbitrary finite budgets and either refinement choice. With an unavailable solve treated as a skipped proposal, the resulting scenes are admissible, their projected losses equal the accepted losses and their losses are nonincreasing. At a full-rank base with $J\T r\ne0$, a sufficiently large halving budget gives a strict decrease.
+\end{theorem}
+\begin{proof}
+Every edge is a composition of proper rotations and translations, so the route maps are proper isometries. The product formula gives a rotation and a center for each route. The preceding point reconstruction gives the same projected data as the accepted trial. Its visibility at the anchor allows the new inverse depth to be formed. The unchanged labels give the same routes. Since each successful test requires a strict decrease and a failed test retains the current candidate, induction proves both admissibility and monotonicity. At a regular base the derivative of the squared residual along the predictor at zero is $-2\norm{Jd}^2<0$. Strict depths and finitely many rows give a positive interval of visibility. Sufficiently many halvings reach this interval and the interval of strict descent.
+\end{proof}
+
+With an inexact or damped proposal, the acceptance and visibility conclusions continue to hold. For strict decrease under sufficiently many halvings one needs $r\T Jd<0$, which can be checked directly. Neither a fixed iteration limit nor a spectral gain alone implies this test for an arbitrary implementation.
